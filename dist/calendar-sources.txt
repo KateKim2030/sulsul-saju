@@ -1,0 +1,62 @@
+팔자극장 역법 자료
+
+한국 음력
+korean-lunar-calendar 0.4.0 (Jinil Lee, MIT)로 음력 1908–2027년 월초와 월 길이를 생성했습니다. 앱은 변환 후 양력 1909-01-01부터 2027-12-31까지 제공합니다. 원본 라이브러리 범위는 음력 1000-01-01~2050-11-18입니다.
+https://github.com/usingsky/korean_lunar_calendar_js
+변환 코드 Git blob 001400996c5995cf49b1ea4c89d2e6795e4ee751
+데이터 Git blob 389d9d9685399f815057cb98bc03988f33f7a289
+MIT License
+
+Copyright (c) 2022 Jinil Lee
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+절입
+Astronomy Engine의 SearchSunLongitude로 겉보기 지심 태양 황경 285°, 315°, 345° ... 255°를 통과하는 시점을 구하고, 당시 한국 표준시로 변환해 가장 가까운 분으로 반올림했습니다. 원표 및 계산 모델에 따라 경계가 소폭 달라질 수 있습니다.
+https://github.com/cosinekitty/astronomy
+Astronomy Engine JS Git blob fc5ab5c406c6fd64bdd537772e4cc7c8d438275b
+MIT License
+
+    Copyright (c) 2019-2025 Don Cross <cosinekitty@gmail.com>
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE.
+
+2027년의 절입 12개는 한국천문연구원 2027년 달력자료의 분 단위 표를 사용합니다. 해당 페이지의 자료생성일은 2026-06-30입니다. 이 표는 한국천문연구원 달력자료이며, 공식 월력요항과는 별도로 게시됩니다.
+https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2027
+
+한국 표준시 오프셋의 역사
+IANA tz database의 Asia/Seoul (public domain). 대한민국의 현재 영토 기준입니다. 1912-01-01과 1961-08-10에 표준시를 30분 앞당겼고 1954-03-21에는 30분 늦췄습니다. 출생 시각은 당시 표준시로 입력합니다. 일광절약시간을 시행할 때의 시계 기록은 한 시간을 빼며 날짜가 바뀌면 날짜도 바꿔 입력합니다. 진태양시·경도 보정은 적용하지 않습니다.
+https://data.iana.org/time-zones/tzdb/asia
+
