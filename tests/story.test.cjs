@@ -32,7 +32,7 @@ test("incoming stars use the day branch; clashes and transit scope are explicit"
     assert.ok(f.evidence.refs.some(r=>r.pillar==="day" && r.part==="branch"));
   }
 });
-test("monthly scopes, free questions, unknown boundary pillars, dialogue and refreshed chart",()=>{
+test("monthly scopes, free questions, unknown boundary pillars, detailed natal explanations and refreshed chart",()=>{
   const model=Story.build(chart,fixtureMonths), copy=JSON.stringify(chart);
   assert.equal(model.months.length,12);
   assert.ok(model.season.highlights.length<=3);
@@ -45,11 +45,11 @@ test("monthly scopes, free questions, unknown boundary pillars, dialogue and ref
       assert.ok(reply.includes(m.periods[j].label));
     }
   }
-  const lines=model.dialogue.choices.map((_,index)=>Story.ask(model,{type:"dialogue",index},"지금 해볼 행동은?"));
-  assert.equal(new Set(lines).size,3);
+  assert.ok(model.sections.some(x=>x.title.includes("십신")));
+  assert.doesNotMatch(JSON.stringify(model),/드라마|예고편|주인공|장면|무대|극장|시즌|상영|대사|에피소드/);
   assert.equal(copy,JSON.stringify(chart));
   const other=Story.build({pillars:{day:{stem:2,branch:2},hour:null,year:null,month:null}},fixtureMonths);
-  assert.notEqual(model.months[2].scene,other.months[2].scene);
+  assert.notEqual(model.months[2].summary,other.months[2].summary);
   assert.notDeepEqual(model.months[2].evidence,other.months[2].evidence);
   assert.match(Story.ask(other,{type:"month",month:7},"점심 메뉴 추천"),/충분하지 않아요/);
 });
