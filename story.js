@@ -225,5 +225,5 @@
     }
     return title+"에서 보면, "+text+basis;
   }
-  globalThis.Story=Object.freeze({build,ask});
+  globalThis.Story=Object.freeze({build,ask,notes:kinNotes});
 })();

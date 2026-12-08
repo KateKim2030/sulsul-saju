@@ -3,14 +3,19 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#f7f8f3">
-  <meta name="description" content="내 만세력의 일간·오행·십신을 살펴보고 2027년 연운과 월운을 자세히 읽어보세요.">
+  <meta name="description" content="내 만세력의 일간·오행·십신, 대운과 2027년 연운·월운, 오늘의 일진과 궁합을 살펴보세요.">
   <title>사주해설 · 만세력과 2027년 운세</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="사주해설">
 </head>
 <body>
   <header><div class="bar"><button class="brand" data-go="home" aria-label="사주해설 홈"><span id="brand-icon"></span>사주해설</button><button class="guide" data-go="guide"><span id="book-icon"></span> 계산 기준</button></div></header>
   <main id="app"></main>
-  <footer><span>사주해설</span><span>만세력 · 원국 · 연운 · 월운</span></footer>
+  <footer><span>사주해설</span><span>만세력 · 원국 · 대운 · 연운 · 월운 · 일진 · 궁합</span></footer>
   <dialog id="modal"><button type="button" id="close" aria-label="닫기">×</button><div id="modal-body"></div></dialog>
-  <script src="calendar-data.js" defer></script><script src="calendar.js" defer></script><script src="rules.js" defer></script><script src="story.js" defer></script><script src="app.js" defer></script>
+  <script src="calendar-data.js" defer></script><script src="calendar.js" defer></script><script src="rules.js" defer></script><script src="story.js" defer></script><script src="luck.js" defer></script><script src="app.js" defer></script>
 </body></html>
