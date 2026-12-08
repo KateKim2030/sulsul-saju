@@ -149,7 +149,7 @@ function natal(){
  const talk=(e,text,right=false,mood='smile')=>'<div class="talk'+(right?' right':'')+'">'+A.actor(e,64,mood)+'<div class="bubble">'+text+'</div></div>';
  // 표지
  const hero='<div class="mz-hero">'+A.deco(A.blob('#b7d3f6'),'left:-50px;top:-36px;width:190px;height:110px;opacity:.7;transform:rotate(-8deg)')+A.deco(A.blob('#7b6fd6'),'right:-70px;top:4px;width:170px;height:120px;opacity:.85;transform:rotate(12deg)')+A.deco(A.blob('#f6d56a'),'right:-40px;bottom:-34px;width:210px;height:90px;opacity:.9')+A.deco(A.zig('#f2937a'),'left:12px;top:6px;width:84px;height:28px')+A.deco(A.zig('#f2937a'),'left:26px;top:30px;width:64px;height:22px')+A.deco(A.dots('#f6c84a'),'right:22px;bottom:96px;width:46px;height:40px')+A.deco(A.star('#6fc6b7'),'right:120px;top:26px;width:26px;height:26px')+
-  '<div class="in"><span class="badge">'+esc(displayName(state.profile))+'의 사주 풀이</span><h1 class="title">내 사주,<br><span class="brushword">'+A.brush('#f6d56a',.95)+'술술</span> 풀이</h1><p class="lead">'+esc(R.pillarLabel(P.day))+' 일주 · 태어난 날의 글자 하나가 나를 나타내요. 그 글자를 중심으로 여덟 글자가 어떤 사이인지 하나씩 읽어 봐요.</p><div class="cast">'+[0,1,2,3,4].map(i=>A.actor(i,66,i===dayEl?'wow':'smile')).join('')+'<div class="hello">나는 '+hl(A.NICK[dayEl])+'! 오늘의 주인공이야</div></div></div></div>';
+  '<div class="in"><span class="badge">'+esc(displayName(state.profile))+'의 사주 풀이</span><h1 class="title">내 사주,<br><span class="brushword">'+A.brush('#f6d56a',.95)+'술술</span> 풀이</h1><p class="lead">'+esc(R.pillarLabel(P.day))+' 일주</p><div class="cast">'+[0,1,2,3,4].map(i=>A.actor(i,66,i===dayEl?'wow':'smile')).join('')+'<div class="hello">나는 '+hl(A.NICK[dayEl])+'!</div></div></div></div>';
  // 만세력 도해
  const above={day:['purple','이게 바로 나!'],year:['mint','뿌리·집안']},below={month:['coral','태어난 계절'],hour:['yellow','앞날·계획']};
  const callout=(k,down)=>{const x=(down?below:above)[k];return '<div class="callout'+(x&&P[k]?' c-'+x[0]:'')+(down?' down':'')+'">'+(x&&P[k]?'<b>'+x[1]+'</b>':'')+'</div>'};
@@ -160,40 +160,30 @@ function natal(){
   mzOrder.map(k=>callout(k,true)).join('')+
   '</div><p class="hint">보라 테두리 글자가 일간이에요. 글자를 누르면 뜻이 열려요.</p>'+adjustNotes(c)+(c.note?'<p class="notice">'+esc(c.note)+'</p>':'')+(c.alternatives||[]).map(v=>'<p class="hint">'+esc(v.label)+' · '+['year','month'].map(p=>names[p]+' '+pillarText(v[p])).join(' / ')+'</p>').join('')+'</div>');
  // 오행 띠그래프 + 캐릭터
- const BAND=['#8fd07a','#f2937a','#f2c46b','#cfd5e2','#8ec5f2'],pct=counts.map(n=>total?Math.round(n/total*100):0);
- const band='<div class="band" role="img" aria-label="오행 비율 '+counts.map((n,i)=>elementKo[i]+' '+pct[i]+'%').join(', ')+'">'+counts.map((n,i)=>n?'<span style="flex:'+n+';background:'+BAND[i]+'">'+(pct[i]>=15?pct[i]+'%':'')+'</span>':'').join('')+'</div>';
+ const BAND=['#2fa84f','#ec3a2b','#f7c21b','#ffffff','#1f2a3c'],BANDTXT=['#fff','#fff','#24212f','#24212f','#fff'],pct=counts.map(n=>total?Math.round(n/total*100):0);
+ const band='<div class="band" role="img" aria-label="오행 비율 '+counts.map((n,i)=>elementKo[i]+' '+pct[i]+'%').join(', ')+'">'+counts.map((n,i)=>n?'<span style="flex:'+n+';background:'+BAND[i]+';color:'+BANDTXT[i]+'">'+(pct[i]>=15?pct[i]+'%':'')+'</span>':'').join('')+'</div>';
  const tags='<div class="tags">'+counts.map((n,i)=>'<div class="tag'+(n?'':' none')+'"><b>'+n+'개</b>'+A.actor(i,n?30+Math.min(n,4)*8:34,n?(i===most?'wow':'smile'):'sleep')+'<small>'+elementHan[i]+' '+elementKo[i]+'</small></div>').join('')+'</div>';
  // 천간 십신 카드: 누르면 풀이가 열림
  const rels=['year','month','hour'].filter(k=>P[k]&&sec(names[k]+' 천간')).map(k=>{const kin=R.kin(c,P[k]).name;return button('<small>'+names[k]+' 천간</small><b>'+R.stems[P[k].stem]+'</b><small>'+R.stemNames[P[k].stem]+'</small><span class="kin">'+kin+'</span><small>'+esc(Story.notes[kin].title)+'</small>','kin-'+k,'relcard')}).join('');
  const dayStem=R.stems[P.day.stem]+'('+R.stemNames[P.day.stem]+')',dayElKo=elementKo[dayEl];
  return '<div class="mz">'+hero+'<div class="mz-tools">'+button(icon('download')+' 결과 카드 저장','card','tiny cardbtn')+'</div>'+diagram+
-  (s0?q(1,'타고난 '+hl('나'),'일간 '+dayStem+' · '+dayElKo+' 기운',card('<p><span class="pull">'+dayStem+' — '+esc(R.images[P.day.stem])+'</span></p><p style="margin-top:10px">'+esc(s0.text)+'</p>')+talk(dayEl,'내가 바로 '+dayStem+'의 '+hl(dayElKo)+(A.hasFinal(dayElKo)?'이야':'야')+'. 다른 글자는 모두 나를 기준으로 읽어!',false,'wow')):'')+
-  q(2,hl('오행')+' 분포','확정된 '+total+'글자 기준 · '+A.josa(elementKo[most],'이','가')+' 가장 많아요',card(band+tags+(s3?'<p style="margin-top:12px">'+esc(s3.text)+'</p>':''))+(missing.length?talk(missing[0],'나('+elementKo[missing[0]]+')는 겉글자엔 없지만, 지지 속 숨은 글자에는 있을 수 있어. 없다고 나쁜 건 아니야!',true,'sleep'):''))+
-  '<div class="fact">'+A.blob('#bfe8df')+'<h3>사주 상식 · 60갑자</h3><p>천간 10개와 지지 12개가 짝을 지으면 60가지! 그래서 같은 일주는 60일마다 돌아와요.</p></div>'+
+  (s0?q(1,'타고난 '+hl('나'),'일간 '+dayStem+' · '+dayElKo+' 기운',card('<p><span class="pull">'+dayStem+' — '+esc(R.images[P.day.stem])+'</span></p><p style="margin-top:10px">'+esc(s0.text)+'</p>')):'')+
+  q(2,hl('오행')+' 분포','확정된 '+total+'글자 기준 · '+A.josa(elementKo[most],'이','가')+' 가장 많아요',card(band+tags+(s3?'<p style="margin-top:12px">'+esc(s3.text)+'</p>':'')))+
   '<div class="qgrid">'+
   (s1?q(3,'가까운 '+hl('관계'),'일지 '+R.branchHk(P.day.branch)+' · '+esc(dayKin),card('<p>'+esc(s1.text)+'</p>')):'')+
   (s2?q(4,'태어난 '+hl('계절'),'월지 '+(P.month?R.branchHk(P.month.branch):'미확정')+(workKin?' · '+esc(workKin):''),card('<p>'+esc(s2.text)+'</p>'+(s4?'<p>'+esc(s4.text)+'</p>':''))):'')+
   '</div>'+
-  (rels?q(5,'글자들의 '+hl('십신'),'년·월·시 천간과 나의 관계','<div class="rel">'+rels+'</div>'+talk(1,hl('십신')+'은 일간과 다른 글자의 관계 이름이야. 카드를 누르면 자세한 풀이가 열려!',true)):'')+
-  quizHtml()+
+  (rels?q(5,'글자들의 '+hl('십신'),'년·월·시 천간과 나의 관계','<div class="rel">'+rels+'</div>'+'<p class="hint">카드를 누르면 자세한 풀이가 열려요.</p>'):'')+
   '<div class="more">'+button('대운 보러 가기 →','daewoon','')+button('2027년은 어떤 해?','season','')+button('오늘 운세','today','')+'</div></div>'+
   evidence(m.evidence)+qa({type:'natal'})}
-/* 퀴즈: 내 만세력 글자 하나의 오행 맞히기 (일간 제외) */
-function quizPick(){const c=state.chart,pool=mzOrder.flatMap(k=>c.pillars[k]?[[k,'stem'],[k,'branch']]:[]).filter(([k,p])=>!(k==='day'&&p==='stem'));if(!pool.length)return null;const [k,p]=pool[Math.floor(Math.random()*pool.length)],g=Rules.meta(c,k,p);return {k,p,g,e:elementKo.indexOf(g.element)}}
-function quizHtml(){state.quiz=quizPick();if(!state.quiz)return '';const A=Art;return '<section class="quiz">'+A.deco(A.zig('#7b6fd6'),'right:14px;top:16px;width:70px;height:24px;opacity:.45')+A.deco(A.dots('#ffffff'),'right:20px;bottom:14px;width:46px;height:40px;opacity:.8')+'<h2>잠깐 <span class="hl">퀴즈</span>!</h2><div class="ask"><b id="qz-glyph">'+esc(state.quiz.g.han)+'<small id="qz-ko">'+esc(state.quiz.g.ko)+'</small></b><p>이 글자는 다섯 오행 가운데 무엇일까요?<br><small>내 만세력에 있는 글자예요.</small></p></div><div class="choices">'+[0,1,2,3,4].map(i=>'<button type="button" data-quiz="'+i+'">'+A.actor(i,40)+elementKo[i]+'</button>').join('')+'</div><p class="result" id="qz-result" aria-live="polite"></p></section>'}
-function quizAnswer(b){
- const x=state.quiz,out=document.querySelector('#qz-result');if(!x||!out)return;
- if(+b.dataset.quiz===x.e){b.className='right';out.textContent='정답! '+x.g.han+'('+x.g.ko+')'+(Art.hasFinal(x.g.ko)?'은 ':'는 ')+x.g.element+(Art.hasFinal(x.g.element)?'이에요. ':'예요. ')+names[x.k]+' '+(x.p==='stem'?'천간':'지지')+'에 있어요. 잠시 뒤 다음 문제!';
-  setTimeout(()=>{if(!document.querySelector('#qz-glyph'))return;state.quiz=quizPick();document.querySelector('#qz-glyph').innerHTML=esc(state.quiz.g.han)+'<small id="qz-ko">'+esc(state.quiz.g.ko)+'</small>';out.textContent='';document.querySelectorAll('[data-quiz]').forEach(v=>v.className='')},2000)}
- else{b.className='wrong';out.textContent='아쉬워요, 다시 골라 보세요.'}}
 function daewoonPage(){
  const d=Luck.daewoon(state.chart,state.profile?.gender);
  if(d.status!=='확인')return heading('대운','10년 단위 대운')+'<article class="panel"><h2>대운을 계산하려면</h2><p>'+esc(d.reason)+'</p>'+(d.status==='성별 필요'?'<p>'+button('출생 정보에서 성별 선택','form','btn primary')+'</p>':'')+'</article>';
  const cur=d.current2027,n=Story.notes;
- return heading('대운','10년마다 바뀌는 큰 흐름','대운은 10년마다 바뀌며 그 시기의 바탕이 되는 흐름이에요. 첫 대운 '+d.startAge+'살 · '+(d.forward?'앞으로(순행)':'거꾸로(역행)')+' · 2027년에는 '+(cur?pillarText(cur.pillar)+' 대운':'대운 시작 전'))+
+ return heading('대운','10년마다 바뀌는 큰 흐름','첫 대운 '+d.startAge+'살 · '+(d.forward?'앞으로(순행)':'거꾸로(역행)')+' · 2027년에는 '+(cur?pillarText(cur.pillar)+' 대운':'대운 시작 전'))+
  '<article class="sheet"><div class="sectionLabel">대운을 세운 방법</div><p>'+esc(d.rule)+' 더 정확히는 태어나고 '+esc(d.exact)+' 뒤에 첫 대운이 시작돼요.</p>'+(d.timeUnknown?'<p class="notice">태어난 시간을 몰라 낮 12시로 계산했어요. 첫 대운 나이가 1살쯤 달라질 수 있어요.</p>':'')+(d.estimated?'<p class="notice">2028년 소한(절기) 시각은 자료에 없어서 어림한 시각을 썼어요.</p>':'')+'</article>'+
  '<div class="dwlist">'+d.list.map(x=>button('<span class="dwage">'+x.age+'~'+x.endAge+'세</span><b>'+pillarStack(x.pillar)+'</b><small>'+x.fromYear+'~'+x.toYear+'</small><small>'+x.kin+' · '+x.rootKin+'</small>','dw-'+x.order,'dwcard'+(x===cur?' lit':''))).join('')+'</div>'+
- (cur?'<article class="panel reading"><div class="sectionLabel">2027년이 속한 대운 · '+cur.age+'~'+cur.endAge+'세</div><h2>'+pillarText(cur.pillar)+' 대운 · '+cur.kin+'('+esc(n[cur.kin].title)+')</h2><p>이 대운의 위 글자 '+Rules.josa(Rules.stemHk(cur.pillar.stem),'은','는')+' 나에게 \''+cur.kin+'('+esc(n[cur.kin].title)+')\', 아래 글자 '+Rules.branchHk(cur.pillar.branch)+' 속 대표 글자는 \''+cur.rootKin+'('+esc(n[cur.rootKin].title)+')\'의 성질이에요. 대운은 10년 동안 바탕에 깔리는 흐름이라, 한 해의 운보다 천천히 영향을 준다고 봐요.</p><h3>일·돈·사람 관계</h3><p><b>일</b> · '+esc(n[cur.kin].work)+'</p><p><b>돈</b> · '+esc(n[cur.kin].money)+'</p><p><b>사람 관계</b> · '+esc(n[cur.kin].people)+'</p>'+linksHtml(cur.links,'이 대운 글자와 내 사주 사이에 특별한 짝(합·충·신살)은 없어요.')+'</article>':'')+
+ (cur?'<article class="panel reading"><div class="sectionLabel">2027년이 속한 대운 · '+cur.age+'~'+cur.endAge+'세</div><h2>'+pillarText(cur.pillar)+' 대운 · '+cur.kin+'('+esc(n[cur.kin].title)+')</h2><p>이 대운의 위 글자 '+Rules.josa(Rules.stemHk(cur.pillar.stem),'은','는')+' 나에게 \''+cur.kin+'('+esc(n[cur.kin].title)+')\', 아래 글자 '+Rules.branchHk(cur.pillar.branch)+' 속 대표 글자는 \''+cur.rootKin+'('+esc(n[cur.rootKin].title)+')\'의 성질이에요.</p><h3>일·돈·사람 관계</h3><p><b>일</b> · '+esc(n[cur.kin].work)+'</p><p><b>돈</b> · '+esc(n[cur.kin].money)+'</p><p><b>사람 관계</b> · '+esc(n[cur.kin].people)+'</p>'+linksHtml(cur.links,'이 대운 글자와 내 사주 사이에 특별한 짝(합·충·신살)은 없어요.')+'</article>':'')+
  '<p class="muted">나이는 만 나이로 어림한 값이에요. 대운이 바뀌는 해 앞뒤에는 두 대운의 성질을 함께 봐요.</p>'}
 function linksHtml(links,empty){return '<h3>내 사주와의 특별한 짝 (합·충·신살)</h3>'+(links.length?links.map(l=>'<p><b>'+esc(l.name)+'</b> · '+esc(l.basis)+'</p><p>'+esc(l.reading)+'</p>').join(''):'<p>'+esc(empty)+'</p>')}
 function season(){const s=state.model.season;return heading('丁未(정미)년',s.title,'사주에서는 입춘(2월 4일)부터 2027년이 시작돼요. 그 전 기간은 1·2월 월별 운세에서 볼 수 있어요.')+'<article class="sheet"><div class="sectionLabel">2027년 글자와 나의 관계</div><p class="storyline">'+esc(s.summary)+'</p><p>'+esc(s.meaning)+'</p><h3>내 사주와 2027년 글자 사이의 짝</h3>'+s.links.map(x=>'<p>'+esc(x)+'</p>').join('')+'</article>'+evidence(s.evidence)+qa({type:'season'})+s.areas.map((a,i)=>'<article class="panel"><h2>'+esc(a.title)+'</h2><p>'+esc(a.text)+'</p>'+evidence(a.evidence)+qa({type:'season',area:i})+'</article>').join('')+'<article class="panel"><h2>눈여겨볼 달</h2>'+s.highlights.map(h=>button('<span><b>'+h.month+'월 풀이 보기</b><br><small>'+esc(h.reason)+'</small></span>','ep-'+h.month,'item')).join('')+'</article>'}
@@ -210,7 +200,7 @@ function todayPage(){
  return heading('일진',(date===today?'오늘':Number(date.slice(5,7))+'월 '+Number(date.slice(8))+'일')+'의 운세',date+' ('+week+') · 이날의 글자(일진)와 내 사주의 관계')+
  '<div class="daynav">'+button('‹ 전날','day-prev')+'<input type="date" id="today-date" aria-label="날짜 고르기" min="'+CalendarEngine.firstDate+'" max="'+CalendarEngine.lastDate+'" value="'+date+'">'+button('다음 날 ›','day-next')+(date!==today?button('오늘','day-today'):'')+'</div>'+
  (today>CalendarEngine.lastDate?'<p class="notice">자료가 2027년 12월 31일까지라 그 이후 날짜는 볼 수 없어요.</p>':'')+
- '<article class="sheet reading"><div class="sectionLabel">날 '+pillarText(r.pillar)+' · 달 '+pillarText(r.month)+' · 해 '+pillarText(r.year)+'</div><h2>'+pillarText(r.pillar)+'일 · '+r.kin+'('+esc(r.title)+')</h2><p>'+esc(r.text)+'</p><h3>일과 사람 관계</h3><p><b>일</b> · '+esc(r.work)+'</p><p><b>사람 관계</b> · '+esc(r.people)+'</p>'+linksHtml(r.links,'이날 글자와 내 사주 사이에 특별한 짝은 없어요.')+'</article><p class="muted">하루 운세는 가볍게 참고만 하세요. 대운·한 해·달의 흐름이 더 큰 바탕이에요.</p>'}
+ '<article class="sheet reading"><div class="sectionLabel">날 '+pillarText(r.pillar)+' · 달 '+pillarText(r.month)+' · 해 '+pillarText(r.year)+'</div><h2>'+pillarText(r.pillar)+'일 · '+r.kin+'('+esc(r.title)+')</h2><p>'+esc(r.text)+'</p><h3>일과 사람 관계</h3><p><b>일</b> · '+esc(r.work)+'</p><p><b>사람 관계</b> · '+esc(r.people)+'</p>'+linksHtml(r.links,'이날 글자와 내 사주 사이에 특별한 짝은 없어요.')+'</article>'}
 function matchPage(){
  const others=loadProfiles().list.filter(p=>p.id!==state.profile?.id);
  const head=heading('궁합',displayName(state.profile)+'의 궁합','저장한 사람 가운데 한 명을 골라 두 원국을 비교해요.');
@@ -222,7 +212,7 @@ function matchPage(){
   r.items.map(i=>'<article class="panel reading"><div class="sectionLabel">'+esc(i.tone)+' · '+esc(i.basis)+'</div><h2>'+esc(i.title)+'</h2><p>'+esc(i.text)+'</p></article>').join('')+'<p class="muted">궁합은 두 사람의 일간(나를 나타내는 글자), 태어난 날과 해의 아래 글자, 오행 개수만 비교한 풀이예요. 두 사람 사이가 어떻게 될지를 정하지는 않아요.</p>'}
  catch(err){body='<p class="error">'+esc(displayName(partner))+'의 출생 정보를 계산하지 못했어요: '+esc(err.message)+'</p>'}
  return head+'<label>비교할 사람<select id="partner">'+others.map(p=>'<option value="'+p.id+'" '+(p===partner?'selected':'')+'>'+esc(displayName(p))+' · '+esc(p.birth.date)+'</option>').join('')+'</select></label>'+body}
-function features(){const f=state.model.features,scopes=[...new Set(f.map(v=>v.scope))];return heading('합·충과 신살','내 사주의 특징','글자끼리 손잡는 짝(합), 부딪히는 짝(충), 특별한 이름표(신살)를 찾아봐요. 항목을 누르면 자세히 나와요.')+'<label>확인할 시기<select class="scope" id="scope">'+scopes.map(s=>'<option value="'+esc(s)+'" '+(s===state.scope?'selected':'')+'>'+esc(s==='원국'?'내 사주(타고난 글자)':s.replace('연운','년 운세').replace('월운','운세'))+'</option>').join('')+'</select></label>'+f.map((v,i)=>v.scope!==state.scope?'':'<details class="feature"><summary>'+esc(v.name)+' · '+esc(v.status)+(v.period?' · '+esc(v.period):'')+'</summary><dl>'+[['쉬운 뜻',v.meaning],['찾은 글자',v.basis],['찾는 방법',v.rule],['내 사주에서는',v.reading]].map(([k,t])=>'<dt>'+k+'</dt><dd>'+esc(t)+'</dd>').join('')+'</dl>'+evidence(v.evidence)+qa({type:'feature',index:i})+'</details>').join('')}
+function features(){const f=state.model.features,scopes=[...new Set(f.map(v=>v.scope))];return heading('합·충과 신살','내 사주의 특징','글자끼리 손잡는 짝(합), 부딪히는 짝(충), 특별한 이름표(신살)를 찾아봐요. 항목을 누르면 자세히 나와요.')+'<label>확인할 시기<select class="scope" id="scope">'+scopes.map(s=>'<option value="'+esc(s)+'" '+(s===state.scope?'selected':'')+'>'+esc(s==='원국'?'내 사주(타고난 글자)':s.replace('연운','년 운세').replace('월운','운세'))+'</option>').join('')+'</select></label>'+f.map((v,i)=>v.scope!==state.scope?'':'<details class="feature"><summary>'+esc(v.name)+' · '+esc(v.status)+(v.period?' · '+esc(v.period):'')+'</summary><dl>'+[['쉬운 뜻',v.meaning],['찾은 글자',v.basis],['찾는 방법',v.rule],['내 사주에서는',v.reading]].filter(([k,t])=>t).map(([k,t])=>'<dt>'+k+'</dt><dd>'+esc(t)+'</dd>').join('')+'</dl>'+evidence(v.evidence)+qa({type:'feature',index:i})+'</details>').join('')}
 
 /* ---------- 결과 카드 이미지 ---------- */
 function drawCard(){
@@ -243,7 +233,7 @@ function drawCard(){
    const e=elementKo.indexOf(meta.element);g.fillStyle=tiles[e][0];round(x,y,bw,175,28);g.strokeStyle='#24212f';g.lineWidth=4;g.beginPath();g.roundRect(x+2,y+2,bw-4,171,26);g.stroke();if(k==='day'&&part==='stem'){g.strokeStyle='#7b6fd6';g.lineWidth=8;g.beginPath();g.roundRect(x-8,y-8,bw+16,191,34);g.stroke()}
    g.fillStyle=tiles[e][1];g.font='96px '+serif;g.fillText(meta.han,x+bw/2,y+110);g.font='26px '+sans;g.fillText(meta.ko+' · '+meta.element,x+bw/2,y+155)})});
  g.textAlign='left';g.fillStyle='#24212f';g.font='40px '+display;g.fillText('오행 분포',80,780);
- const max=Math.max(4,...counts);counts.forEach((n,i)=>{const y=810+i*58;g.fillStyle=colors[i][1];g.font='bold 30px '+serif;g.fillText(elementHan[i]+' '+elementKo[i],80,y+32);g.fillStyle='#f1ebe7';round(230,y+8,640,30,15);if(n){g.fillStyle=colors[i][2];round(230,y+8,Math.max(30,640*n/max),30,15)}g.fillStyle='#24212f';g.font='bold 30px '+sans;g.fillText(String(n),900,y+33)});
+ const max=Math.max(4,...counts);counts.forEach((n,i)=>{const y=810+i*58;g.fillStyle='#24212f';g.font='bold 30px '+serif;g.fillText(elementHan[i]+' '+elementKo[i],80,y+32);g.fillStyle='#f1ebe7';round(230,y+8,640,30,15);if(n){const w=Math.max(30,640*n/max);g.fillStyle=tiles[i][0];round(230,y+8,w,30,15);g.strokeStyle='#24212f';g.lineWidth=3;g.beginPath();g.roundRect(231.5,y+9.5,w-3,27,13.5);g.stroke()}g.fillStyle='#24212f';g.font='bold 30px '+sans;g.fillText(String(n),900,y+33)});
  const d=Luck.daewoon(c,p?.gender),lines=['2027 丁未(정미)년 · '+Rules.kin(c,CalendarEngine.year2027).name+'('+Story.notes[Rules.kin(c,CalendarEngine.year2027).name].title+')'];
  if(d.status==='확인'&&d.current2027)lines.push('2027년의 대운 · '+Rules.pillarLabel(d.current2027.pillar)+' ('+d.current2027.age+'~'+d.current2027.endAge+'세, '+d.current2027.kin+')');
  g.font='32px '+sans;g.fillStyle='#24212f';lines.forEach((t,i)=>g.fillText(t,80,1150+i*52));
@@ -298,7 +288,6 @@ function openProfile(id){const p=findProfile(id);if(!p)return;try{compute(p);con
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.q!==undefined){answer(b,+b.dataset.q,b.textContent);return}
- if(b.dataset.quiz!==undefined){quizAnswer(b);return}
  const g=b.dataset.go;if(!g)return;
  if(g==='guide'){openGuide();return}
  if(g==='card'){saveCard();return}

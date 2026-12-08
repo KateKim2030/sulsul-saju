@@ -117,25 +117,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.75 var(--sans);w
 .mz .tag.none .actor{opacity:.35;filter:grayscale(1)}
 .mz .tag b{font:15px var(--mz-display);background:#fff;border-radius:8px;padding:0 6px;transform:rotate(-3deg);box-shadow:1px 2px 0 #0001;margin-bottom:2px}
 .mz .tag small{font-size:.78rem;font-weight:700;color:var(--mz-muted)}
-.mz .fact{position:relative;z-index:1;margin-top:28px;padding:24px 28px;text-align:center;color:#1f4b45}
-.mz .fact>svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-.mz .fact h3{font-size:1.25rem}
-.mz .fact p{font-weight:700}
 .mz .rel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;position:relative;z-index:1}
 .mz .relcard{display:block;background:var(--mz-paper);border-radius:18px;padding:10px 6px;text-align:center;box-shadow:0 8px 20px -14px #6a4f7a66}
 .mz .relcard:hover{background:#fff}
 .mz .relcard b{display:block;font:400 1.9rem/1.2 var(--serif)}
 .mz .relcard .kin{display:inline-block;font:15px var(--mz-display);background:var(--mz-purple);color:#fff;border-radius:99px;padding:0 10px}
 .mz .relcard small{display:block;font-size:.78rem;color:var(--mz-muted);margin-top:4px;line-height:1.4}
-.mz .quiz{position:relative;z-index:1;margin:36px 0 10px;background:var(--mz-purple-soft);border-radius:26px;padding:18px 16px;overflow:hidden}
-.mz .quiz h2{font-size:1.7rem;position:relative}
-.mz .quiz .ask{display:flex;align-items:center;gap:12px;margin:10px 0;position:relative}
-.mz .quiz .ask b{flex:none;display:grid;place-items:center;width:68px;height:68px;background:#fff;border-radius:18px;font:400 2.6rem var(--serif);box-shadow:2px 3px 0 #c9c2f4}
-.mz .choices{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;position:relative}
-.mz .choices button{background:#fff;border-radius:16px;padding:6px 0 3px;display:grid;justify-items:center;font:1rem var(--mz-display);color:var(--mz-ink);box-shadow:0 3px 0 #c9c2f4}
-.mz .choices button.right{background:#d6f3df;box-shadow:0 3px 0 #8fd3a6}
-.mz .choices button.wrong{background:#fde0d7;box-shadow:0 3px 0 #f2a58f}
-.mz .result{min-height:1.6em;margin-top:10px;font-weight:700;position:relative}
 .mz .more{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 18px;position:relative;z-index:1}
 .mz .more button{border-radius:99px;padding:6px 14px;background:#fff;font-weight:700;font-size:.92rem;box-shadow:0 2px 0 var(--mz-purple-soft)}
 .mz .more button:first-child{background:var(--mz-ink);color:#fff}
@@ -247,7 +234,6 @@ dialog::backdrop{background:#24212f66}
 @media(min-width:700px){.mz{padding-inline:0}.mz-hero{margin-inline:0;padding-inline:0}}
 @media(max-width:700px){.el small{font-size:.66rem;padding:0 5px}.el .actor{width:44px!important;height:44px!important}}
 .crumb{display:block}
-.mz .quiz .ask b{flex-direction:column;line-height:1}.mz .quiz .ask b small{font:700 .8rem "Noto Sans KR",sans-serif;color:var(--mz-muted);margin-top:2px}.mz .quiz .ask b{display:flex;align-items:center;justify-content:center}
 .dwcard b small,.minipillars span small+small,.mz .relcard b+small{display:block;font:700 .78rem var(--sans);color:var(--muted)}
 .dwcard b small{margin-top:-2px}
 /* 만세력 글자 칸: 오행 색 (목 초록·화 빨강·토 노랑·금 흰색·수 검정), 검은 테두리 */
@@ -261,3 +247,10 @@ dialog::backdrop{background:#24212f66}
 .mz .glyph.e2 span,.mz .glyph.e3 span,.letter.e2 small,.letter.e3 small{color:#24212f}
 .mz .glyph.me{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--mz-purple)}
 .letter.lit{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--purple)}
+/* 오행 분포 막대: 만세력 칸과 같은 색 */
+.track{background:#f1ebe7}
+.track span{box-sizing:border-box;border:2px solid #24212f}
+.e0 .track span{background:#2fa84f}.e1 .track span{background:#ec3a2b}.e2 .track span{background:#f7c21b}.e3 .track span{background:#fff}.e4 .track span{background:#1f2a3c}
+.elbar .elname{color:#24212f}
+.mz .band{border:2px solid #24212f;box-shadow:none}
+.mz .band span+span{border-left:2px solid #24212f}
