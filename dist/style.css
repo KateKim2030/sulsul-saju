@@ -147,3 +147,103 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.75 var(--sans);w
 .mz .hello:before{left:22px;top:-6px;transform:rotate(45deg)}
 @media(min-width:600px){.mz .cast{flex-wrap:nowrap}.mz .hello{margin:0 0 0 10px}.mz .hello:before{left:-6px;top:50%;transform:translateY(-50%) rotate(45deg)}}
 @media(max-width:699px){.mz .cast .actor{width:54px!important;height:54px!important}}
+
+/* ================= 앱 전체: 파스텔 스티커 테마 (시안 B) ================= */
+:root{--bg:#f9ede7;--paper:#fffaf7;--ink:#24212f;--muted:#6b6472;--gold:#7b6fd6;--line:#ecdcd4;--purple:#7b6fd6;--purple-soft:#e4e0fb;--mint:#6fc6b7;--display:"Jua","Malgun Gothic",system-ui,sans-serif;
+ --soft-shadow:0 2px 0 #00000008,0 10px 24px -14px #6a4f7a55;--sticker:drop-shadow(2.5px 0 0 #fff) drop-shadow(-2.5px 0 0 #fff) drop-shadow(0 2.5px 0 #fff) drop-shadow(0 -2.5px 0 #fff) drop-shadow(2px 4px 3px #5b4a6a33)}
+body{background:var(--bg);color:var(--ink);font-family:"Noto Sans KR",var(--sans)}
+h1,h2,h3,.brand,.program-card b,dialog h2{font-family:var(--display);font-weight:400;letter-spacing:0}
+a{color:#5b4fc0}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline-color:var(--purple)}
+input{accent-color:var(--purple)}
+/* 그림 SVG는 아이콘용 전역 svg 규칙을 받지 않게 */
+svg.actor,.deco svg,.brushword svg{fill:#000;stroke:none;stroke-width:1}
+.deco{position:absolute;pointer-events:none;z-index:0}
+.deco svg{display:block;width:100%;height:100%}
+.brushword{position:relative;display:inline-block;color:var(--purple);z-index:0}
+.brushword svg{position:absolute;left:-6%;top:44%;width:112%;height:62%;z-index:-1}
+.badge{display:inline-block;background:var(--mint);color:#fff;font:15px var(--display);padding:2px 12px;border-radius:99px;transform:rotate(-2deg)}
+/* 머리글·바닥글 */
+header{background:#fffaf7e6;border-bottom:0;box-shadow:0 1px 0 var(--line)}
+.brand{font-size:1.6rem;font-weight:400}
+.brand #brand-icon{display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;background:var(--purple);color:#fff;font:16px var(--display)}
+.guide{color:var(--muted);font-weight:700}
+footer{border-top:0;color:var(--muted)}
+/* 첫 화면 */
+.hero{position:relative}
+.hero-text{position:relative;z-index:1}
+.hero h1{letter-spacing:0;line-height:1.15;font-size:clamp(2.8rem,5vw,4.3rem)}
+.intro{color:#3e3a49}
+.cycle{border:0;background:none;border-radius:30px;position:relative;padding:18px}
+.cycle>.deco{z-index:0}
+.cycle figcaption,.cycle .wheel,.cycle p{position:relative;z-index:1}
+.cycle figcaption{font:1.2rem var(--display);color:var(--ink);font-weight:400}
+.cycle p{color:var(--purple);font-weight:700}
+.wheel:before,.wheel:after{border-color:#c9c2f4}
+.wheel-center b{font-family:var(--serif);color:var(--purple)}
+.el{background:none;border:0;width:auto;height:auto;display:grid;justify-items:center;gap:0}
+.el .actor{filter:var(--sticker)}
+.el small{font-size:.72rem;font-weight:700;color:var(--ink);background:#fff;border-radius:99px;padding:0 7px;white-space:nowrap;box-shadow:1px 2px 0 #0001}
+.el small b{display:inline;font:inherit}
+.program{border-top:0}
+.section-top h2{font-size:1.55rem}
+.program-card{border:0;border-radius:20px;background:var(--paper);box-shadow:var(--soft-shadow)}
+.program-card b{font-size:1.2rem}
+.iconbox{background:var(--purple-soft);color:var(--purple);border-radius:14px}
+.cards .program-card:nth-child(5n+2) .iconbox{background:#fde0d7;color:#c4603f}
+.cards .program-card:nth-child(5n+3) .iconbox{background:#fcefcf;color:#9a6f12}
+.cards .program-card:nth-child(5n+4) .iconbox{background:#d9f1ec;color:#2f8a7a}
+.cards .program-card:nth-child(5n+5) .iconbox{background:#dcecfb;color:#3f74a8}
+/* 버튼 */
+.btn{border:0;border-radius:99px;background:#fff;box-shadow:0 3px 0 var(--purple-soft)}
+.primary{background:var(--ink);color:#fff;box-shadow:0 3px 0 var(--purple)}
+.btn:hover,.program-card:hover,.item:hover,.tiny:hover,.chip:hover{background:#f3effd}
+.primary:hover{background:#3a3550}
+.segmented label,.chip,.tiny{border:0;border-radius:99px;background:#fff;box-shadow:0 2px 0 var(--purple-soft)}
+.segmented label:has(:checked){background:var(--ink);color:#fff}
+.crumb{color:var(--muted);font-weight:700}
+/* 입력 */
+input:not([type=checkbox]):not([type=radio]),select{border:1.5px solid #e4d6cf;border-radius:14px}
+.options{border:1.5px dashed #e4d6cf;border-radius:18px;background:#fffaf788}
+.kicker,.micro,.sectionLabel{color:var(--purple)}
+.kicker{display:inline-flex;font:15px var(--display);background:var(--mint);color:#fff;padding:2px 12px;border-radius:99px;transform:rotate(-2deg)}
+.kicker:before{display:none}
+.page h1{letter-spacing:0;line-height:1.3}
+.page h2{line-height:1.35}
+/* 카드 */
+.sheet,.panel,.qa,.feature{border:0;border-radius:22px;background:var(--paper);box-shadow:var(--soft-shadow)}
+.sheet{background:#f3f0fd}
+.sheet .sheet,.panel .panel,.sheet .panel,.panel .sheet{background:#fff;box-shadow:none}
+.feature dt{color:var(--purple)}
+.answer{border-left-color:var(--purple)}
+.term{background:var(--purple-soft);color:#4a3fb0;border-radius:99px;font-weight:700}
+.notice{background:#fff3c9;border-left:3px solid #f6d56a;border-radius:10px;color:#5a4818}
+.storyline{font-weight:700}
+/* 탭 */
+.tabs{background:#f9ede7f2;border:0;padding:8px 0;gap:6px;margin:14px 0}
+.tabs button{border-radius:99px;background:#fff;color:var(--muted);font-weight:700;box-shadow:0 1px 0 #0000000d;padding:5px 14px}
+.tabs [aria-current=page]{background:var(--ink);color:#fff}
+/* 만세력 글자 */
+.letter{border:0;border-radius:14px;background:#f1ebe7;box-shadow:inset 0 -3px 0 #00000010}
+.letter.lit{border:0;background:var(--purple-soft);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--purple)}
+.pillar strong{color:var(--muted)}
+/* 오행 막대 */
+.track{background:#f1ebe7}
+.elname{color:var(--ink)!important}
+.e0 .track span{background:#8fd07a}.e1 .track span{background:#f2937a}.e2 .track span{background:#f2c46b}.e3 .track span{background:#b9c0d0}.e4 .track span{background:#8ec5f2}
+/* 월별·대운·궁합 */
+.item{border:0;border-radius:16px;background:var(--paper);box-shadow:0 2px 0 var(--line)}
+.num{color:var(--purple)}
+.dwcard{border:0;border-radius:16px;background:var(--paper);box-shadow:0 2px 0 var(--line)}
+.dwcard.lit{border:0;background:var(--purple-soft);box-shadow:0 0 0 2px var(--purple)}
+.dwage{color:var(--purple)}
+.minipillars span{border:0;border-radius:10px}
+/* 팝업 */
+dialog{background:var(--paper);border:0;border-radius:24px;box-shadow:0 24px 60px #24212f40}
+dialog::backdrop{background:#24212f66}
+/* 내 사주 판: 배경은 페이지와 같게 */
+.mz{background:none;padding-inline:0;border-radius:0;overflow:visible}
+.mz-hero{margin-inline:0;padding-inline:0}
+@media(min-width:700px){.mz{padding-inline:0}.mz-hero{margin-inline:0;padding-inline:0}}
+@media(max-width:700px){.el small{font-size:.66rem;padding:0 5px}.el .actor{width:44px!important;height:44px!important}}
+.crumb{display:block}
