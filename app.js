@@ -124,7 +124,7 @@ function form(){
 function heading(k,title,desc=''){return '<div class="heading"><div class="kicker">'+k+'</div><h1>'+esc(title)+'</h1>'+(desc?'<p class="muted">'+esc(desc)+'</p>':'')+'</div>'}
 function grid(refs=[]){
  return '<div class="pillars">'+Object.entries(names).map(([p,label])=>'<div class="pillar"><strong>'+label+'</strong>'+(!state.chart.pillars[p]?'<div class="empty">'+(p==='hour'?'시간 미상':'경계 미확정')+'</div>':['stem','branch'].map(part=>{
- const m=Rules.meta(state.chart,p,part);return button('<b>'+esc(m.han)+'</b><small>'+esc(m.ko)+' · '+esc(m.element)+'</small>','letter-'+p+'-'+part,'letter '+(refs.some(r=>r.pillar===p&&r.part===part)?'lit':''))
+ const m=Rules.meta(state.chart,p,part);return button('<b>'+esc(m.han)+'</b><small>'+esc(m.ko)+' · '+esc(m.element)+'</small>','letter-'+p+'-'+part,'letter e'+elementKo.indexOf(m.element)+(refs.some(r=>r.pillar===p&&r.part===part)?' lit':''))
  }).join(''))+'</div>').join('')+'</div>'}
 function evidence(e){if(!e)return '';return '<details class="panel"><summary>왜 이렇게 풀었나요? (근거 글자 보기)</summary><h3>'+esc(e.term)+'</h3><p>'+esc(e.reason)+'</p><p>'+e.letters.map(x=>'<span class="term">'+esc(x)+'</span>').join(' ')+'</p><div class="sheet">'+grid(e.refs)+'</div></details>'}
 function qa(context){const id=state.contexts.push(context)-1;return '<details class="qa"><summary>이 풀이에 질문하기</summary><p class="muted">이 풀이의 근거나 생활 속 의미를 물어보세요. 정해진 규칙으로 답해요.</p><div class="chips">'+['어떤 글자가 근거인가요?','이 풀이의 뜻은 무엇인가요?','타고난 건가요, 올해만 그런가요?'].map(q=>'<button class="chip" data-q="'+id+'">'+q+'</button>').join('')+'</div><form data-ask="'+id+'"><input required maxlength="300" aria-label="직접 질문" placeholder="이 대목에 대해 직접 묻기"><button class="btn">묻기</button></form><div aria-live="polite" class="reply"></div></details>'}
@@ -236,12 +236,12 @@ function drawCard(){
  g.fillStyle='#24212f';g.font='68px '+display;g.fillText(displayName(p)+'의 사주',80,200);
  g.fillStyle='#6b6472';g.font='30px '+sans;const fixes=[c.adjustments.some(a=>a.startsWith('서머타임'))&&'서머타임 보정',c.options?.offset30&&c.adjustments.some(a=>a.includes('30분'))&&'30분 보정',c.options?.zasi==='jeong'&&'정자시'].filter(Boolean);
  g.fillText(c.solarDate+' 양력 · '+(p?.birth?.time||'시간 미상')+(fixes.length?' ('+fixes.join(', ')+')':''),80,250);
- const keys=['hour','day','month','year'],bw=210,gap=20,x0=(W-(bw*4+gap*3))/2,colors=[['#dff3d4','#3f7a2e','#8fd07a'],['#fde0d7','#a8472c','#f2937a'],['#fcefcf','#8a6514','#f2c46b'],['#eceff5','#4b4655','#b9c0d0'],['#dcecfb','#2f6596','#8ec5f2']];
+ const keys=['hour','day','month','year'],bw=210,gap=20,x0=(W-(bw*4+gap*3))/2,colors=[['#dff3d4','#3f7a2e','#8fd07a'],['#fde0d7','#a8472c','#f2937a'],['#fcefcf','#8a6514','#f2c46b'],['#eceff5','#4b4655','#b9c0d0'],['#dcecfb','#2f6596','#8ec5f2']],tiles=[['#2fa84f','#fff'],['#ec3a2b','#fff'],['#f7c21b','#24212f'],['#ffffff','#24212f'],['#1f2a3c','#fff']];
  keys.forEach((k,i)=>{const x=x0+i*(bw+gap);g.fillStyle='#6b6472';g.font='bold 28px '+sans;g.textAlign='center';g.fillText(names[k],x+bw/2,320);
   ['stem','branch'].forEach((part,j)=>{const y=340+j*190,meta=Rules.meta(c,k,part);
    if(!meta){g.fillStyle='#f1ebe7';round(x,y,bw,175,28);g.fillStyle='#8a8290';g.font='28px '+sans;g.fillText(k==='hour'?'시간 미상':'미확정',x+bw/2,y+100);return}
-   const e=elementKo.indexOf(meta.element);g.fillStyle=colors[e][0];round(x,y,bw,175,28);if(k==='day'&&part==='stem'){g.strokeStyle='#7b6fd6';g.lineWidth=7;g.beginPath();g.roundRect(x+4,y+4,bw-8,167,24);g.stroke()}
-   g.fillStyle=colors[e][1];g.font='96px '+serif;g.fillText(meta.han,x+bw/2,y+110);g.font='26px '+sans;g.fillText(meta.ko+' · '+meta.element,x+bw/2,y+155)})});
+   const e=elementKo.indexOf(meta.element);g.fillStyle=tiles[e][0];round(x,y,bw,175,28);g.strokeStyle='#24212f';g.lineWidth=4;g.beginPath();g.roundRect(x+2,y+2,bw-4,171,26);g.stroke();if(k==='day'&&part==='stem'){g.strokeStyle='#7b6fd6';g.lineWidth=8;g.beginPath();g.roundRect(x-8,y-8,bw+16,191,34);g.stroke()}
+   g.fillStyle=tiles[e][1];g.font='96px '+serif;g.fillText(meta.han,x+bw/2,y+110);g.font='26px '+sans;g.fillText(meta.ko+' · '+meta.element,x+bw/2,y+155)})});
  g.textAlign='left';g.fillStyle='#24212f';g.font='40px '+display;g.fillText('오행 분포',80,780);
  const max=Math.max(4,...counts);counts.forEach((n,i)=>{const y=810+i*58;g.fillStyle=colors[i][1];g.font='bold 30px '+serif;g.fillText(elementHan[i]+' '+elementKo[i],80,y+32);g.fillStyle='#f1ebe7';round(230,y+8,640,30,15);if(n){g.fillStyle=colors[i][2];round(230,y+8,Math.max(30,640*n/max),30,15)}g.fillStyle='#24212f';g.font='bold 30px '+sans;g.fillText(String(n),900,y+33)});
  const d=Luck.daewoon(c,p?.gender),lines=['2027 丁未(정미)년 · '+Rules.kin(c,CalendarEngine.year2027).name+'('+Story.notes[Rules.kin(c,CalendarEngine.year2027).name].title+')'];
