@@ -162,10 +162,10 @@
     sections.push({title:"일지에 놓인 십신 · "+dayKin.name,text:"일지는 태어난 날의 아래 글자(지지)로, 집과 가족, 가까운 사람처럼 매일의 생활을 보여 줘요. 내 일지는 "+(R.branchHk(day.branch))+"이고"+", 그 속 대표 글자(본기)는 "+J(R.stemLabel(root),"이에요.","예요.")+" "+dayKin.reason+" 그래서 이 자리의 관계 이름(십신)은 "+J(kinTag(dayKin.name),"이에요.","예요.")+" "+kinNotes[dayKin.name].people});
     if(month){
       const branch=month.branch, mEl=R.elements[R.element(branch,"branch")];
-      sections.push({title:"월지와 태어난 계절",text:"월지는 태어난 달의 아래 글자로, 태어난 계절을 알려 줘요. 내 월주는 "+R.pillarLabel(month)+", 월지는 "+(R.branchHk(branch))+"이고"+" 절기로 보면 "+J(seasons(branch),"이에요.","예요.")+" 같은 일간이라도 어느 계절에 태어났는지에 따라 풀이가 달라져요. 오행 개수를 셀 때 월지의 오행인 "+J(mEl,"도","도")+" 한 번 넣었어요."});
+      sections.push({title:"월지와 태어난 계절",text:"월지는 태어난 달의 아래 글자로, 태어난 계절을 알려 줘요. 내 월주는 "+R.pillarLabel(month)+", 월지는 "+(R.branchHk(branch))+"이고"+" 절기로 보면 "+J(seasons(branch),"이에요.","예요.")+" 오행 개수를 셀 때 월지의 오행인 "+J(mEl,"도","도")+" 한 번 넣었어요."});
     }else sections.push({title:"월지와 태어난 계절",text:"태어난 날이 절기가 바뀌는 날인데 태어난 시간을 몰라서, 태어난 달의 글자(월주)를 하나로 정할 수 없어요. 그래서 계절 풀이는 잠시 미뤄 두고, 위 만세력에 두 가지 경우를 모두 적어 두었어요."});
     const counts=features[0].counts,total=counts.reduce((a,b)=>a+b,0),most=R.elements.filter((v,i)=>counts[i]===Math.max(...counts)),missing=R.elements.filter((v,i)=>!counts[i]);
-    sections.push({title:"오행의 분포와 읽는 방법",text:"확인된 "+total+"글자를 오행별로 세면 이렇게 나와요: "+features[0].basis+". "+J(most.join("·"),"이","가")+" "+Math.max(...counts)+"개로 가장 많아요. "+(missing.length?J(missing.join("·"),"은","는")+" 겉에 보이는 글자에는 없어요. 하지만 아래 글자 속에 숨은 글자까지 없다는 뜻은 아니에요.":"다섯 오행이 모두 겉에 보여요.")+" 이 숫자는 글자 개수일 뿐이라, 많고 적은 것만으로 좋다·나쁘다를 정할 수는 없어요."});
+    sections.push({title:"오행의 분포와 읽는 방법",text:(missing.length?J(missing.join("·"),"은","는")+" 겉에 보이는 글자에는 없어요. 하지만 아래 글자 속에 숨은 글자까지 없다는 뜻은 아니에요.":"다섯 오행이 모두 겉에 보여요.")+" 이 숫자는 글자 개수일 뿐이라, 많고 적은 것만으로 좋다·나쁘다를 정할 수는 없어요."});
     if(month){
       const main=R.principalStems[month.branch], monthly=R.kin(chart,{stem:main});
       sections.push({title:"월령과 사회생활 · "+monthly.name,text:"월지 "+R.branchHk(month.branch)+" 속 대표 글자는 "+J(R.stemLabel(main),"이에요.","예요.")+" 내 일간 "+J(R.stemHk(stem),"과","와")+" 비교하면 "+J(monthly.name,"이라","라")+", 학교나 일터 같은 사회생활에서는 '"+kinNotes[monthly.name].title+"'의 성질을 먼저 봐요. "+kinNotes[monthly.name].work+" 월지는 태어난 계절의 힘을 대표해서, 다른 글자보다 더 무게를 두고 읽어요."});
@@ -182,10 +182,10 @@
     const year=globalThis.CalendarEngine?.year2027||{stem:3,branch:7};
     const t=transit(chart,year,"2027 연운","2027 연운");
     const note=kinNotes[t.kin.name],months=monthsOf(chart,calendarMonths);
-    const summary="2027년은 입춘(2월 4일)부터 丁未(정미)년이에요. 해의 위 글자 丁(정)은 화(불) 기운이고, 내 일간 "+J(R.stemHk(day.stem),"과","와")+" 비교하면 "+J(kinTag(t.kin.name),"이에요.","예요.")+" "+note.meaning;
+    const summary="해의 위 글자 丁(정)은 화(불) 기운이고, 내 일간 "+J(R.stemHk(day.stem),"과","와")+" 비교하면 "+J(kinTag(t.kin.name),"이에요.","예요.")+" "+note.meaning;
     const links=t.links.map(l=>l.basis+" 사이에 "+l.name+" 관계가 있어요. "+l.reading);
     const season={title:"2027년 한 해 운세",summary,meaning:t.rootReading+" "+natalOverlap(chart,year.stem),links:links.length?links:["내 사주 글자와 2027년 글자 사이에 합·충 같은 특별한 짝은 없어요. 그래서 해의 위 글자와의 관계(십신)를 중심으로 읽어요."],evidence:t.evidence,
-      areas:[["일과 공부","work"],["돈과 소비","money"],["사람 관계","people"],["생활 리듬","life"]].map(([title,k])=>({title,text:"2027년의 위 글자 丁(정)은 나에게 "+J(kinTag(t.kin.name),"이에요.","예요.")+" "+t.mode[k],evidence:t.evidence})),highlights:highlights(months)};
+      areas:[["일과 공부","work"],["돈과 소비","money"],["사람 관계","people"],["생활 리듬","life"]].map(([title,k])=>({title,text:t.mode[k],evidence:t.evidence})),highlights:highlights(months)};
     return {natalMode:kinNotes[R.kin(chart,{stem:R.principalStems[(chart.pillars.month||day).branch]}).name],title:R.pillarLabel(day)+" 일주 사주풀이",intro:"일간 "+J(R.stemHk(day.stem),"을","를")+" 기준으로 타고난 성향과 다른 글자와의 관계를 읽어요.",sections,
       evidence:R.evidence(chart,"일간과 오행 개수","오행 개수: "+features[0].basis+". "+features[0].rule,features[0].evidence.refs),
       season,months,features:[...features,...t.links,...months.flatMap(m=>m.periods.flatMap(p=>p.links))]};

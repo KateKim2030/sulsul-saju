@@ -96,7 +96,7 @@
       const positions=[...new Set(hits.flatMap(h=>h.refs.map(r=>r.pillar)))];
       const context=positions.map(k=>names[k]+"("+domains[k]+")").join(", ");
       const placement=incoming?incoming.scope+"에 들어온 글자가 내 사주의 "+context+" 자리에 닿아서 생기는 관계예요.":"내 사주에서 이 관계가 생기는 자리는 "+context+"예요.";
-      result.push({name,scope:incoming?.scope || "원국",status,meaning,rule,basis,reading:hits.length ? placement+" "+reading : "지금 확인된 글자만으로는 이 특징을 풀이에 넣지 않아요.",
+      result.push({name,scope:incoming?.scope || "원국",status,meaning,rule,basis,reading:hits.length ? placement+" "+reading : "",
         evidence:evidence(chart,name,basis,hits.flatMap(h=>h.refs),hits.flatMap(h=>h.extra))});
     }
     for (const rule of pairRules) add(rule.name,rule.meaning,pairRuleText(rule),rule.reading,pairHits(chart,rule,incoming));
