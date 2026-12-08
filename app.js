@@ -13,7 +13,7 @@ const paths = {
  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/>'
 };
 const icon = k => '<svg aria-hidden="true" viewBox="0 0 24 24">'+paths[k]+'</svg>';
-document.querySelector('#brand-icon').innerHTML=icon('book');
+document.querySelector('#brand-icon').textContent='술';
 document.querySelector('#book-icon').innerHTML=icon('book');
 const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(label,go,cls='tiny')=>'<button type="button" class="'+cls+'" data-go="'+go+'">'+label+'</button>';
@@ -45,7 +45,9 @@ function home(){
  const cycle=[['木','목','나무'],['火','화','불'],['土','토','흙'],['金','금','쇠'],['水','수','물']];
  const saved=loadProfiles().list;
  const people=saved.length?'<section class="program"><div class="section-top"><h2>저장한 사람</h2>'+button('+ 새 사람 입력','new')+'</div><div class="people">'+saved.map(p=>button('<span class="iconbox">'+icon('user')+'</span><span><b>'+esc(displayName(p))+'</b><small>'+esc(p.birth.date)+' · '+(p.birth.calendar==='lunar'?'음력'+(p.birth.leap?'(윤달)':''):'양력')+(p.birth.time?' · '+esc(p.birth.time):' · 시간 미상')+'</small></span>','open-'+p.id,'program-card')).join('')+'</div></section>':'';
- return '<section class="hero"><div><div class="kicker">四柱命理</div><h1>나의 사주,<br>글자부터 풀이까지</h1><p class="intro">태어난 날의 일간을 기준으로 성향과 오행의 관계를 읽고,<br>대운과 2027년 한 해, 열두 달의 흐름을 살펴보세요.</p>'+button(icon('book')+' 내 사주 풀이 보기','start','btn primary')+'<div class="preview-note">'+icon('lock')+' 회원가입 없이 이 기기에서 계산합니다.</div></div><figure class="cycle"><figcaption>오행의 상생 순환</figcaption><div class="wheel"><div class="wheel-center"><b>五行</b><small>오행</small></div>'+cycle.map(([h,k,v],i)=>'<div class="el el'+i+'"><b>'+h+'</b><small>'+k+' · '+v+'</small></div>').join('')+'</div><p>목 → 화 → 토 → 금 → 수 → 목</p></figure></section>'+people+'<section class="program"><div class="section-top"><h2>사주풀이 살펴보기</h2></div><div class="cards">'+cards.map(([i,t,d,v])=>button('<span class="iconbox">'+icon(i)+'</span><span><b>'+t+'</b><small>'+d+'</small></span>','program-'+v,'program-card')).join('')+'</div></section>'}
+ const A=Art;
+ return '<section class="hero">'+A.deco(A.blob('#b7d3f6'),'left:-60px;top:-30px;width:200px;height:110px;opacity:.6;transform:rotate(-8deg)')+A.deco(A.zig('#f2937a'),'left:6px;top:10px;width:84px;height:28px')+A.deco(A.dots('#f6c84a'),'left:46%;bottom:18px;width:46px;height:40px')+A.deco(A.star('#6fc6b7'),'left:40%;top:30px;width:26px;height:26px')+
+  '<div class="hero-text"><span class="badge">四柱命理 · 사주풀이</span><h1>내 사주,<br><span class="brushword">'+A.brush('#f6d56a',.95)+'술술</span> 풀이</h1><p class="intro">태어난 날의 일간을 기준으로 성향과 오행의 관계를 읽고, <br>대운과 2027년 한 해, 열두 달의 흐름을 살펴보세요.</p>'+button(icon('book')+' 내 사주 풀이 보기','start','btn primary')+'<div class="preview-note">'+icon('lock')+' 회원가입 없이 이 기기에서 계산합니다.</div></div><figure class="cycle">'+A.deco(A.blob('#e4e0fb'),'inset:0;width:100%;height:100%')+'<figcaption>오행의 상생 순환</figcaption><div class="wheel"><div class="wheel-center"><b>五行</b><small>오행</small></div>'+cycle.map(([h,k,v],i)=>'<div class="el el'+i+'">'+A.actor(i,52,i%2?'wow':'smile')+'<small><b>'+h+'</b> '+k+' · '+v+'</small></div>').join('')+'</div><p>목 → 화 → 토 → 금 → 수 → 목</p></figure></section>'+people+'<section class="program"><div class="section-top"><h2>사주풀이 살펴보기</h2></div><div class="cards">'+cards.map(([i,t,d,v])=>button('<span class="iconbox">'+icon(i)+'</span><span><b>'+t+'</b><small>'+d+'</small></span>','program-'+v,'program-card')).join('')+'</div></section>'}
 
 /* ---------- 출생 정보 입력 ---------- */
 // 음력 날짜는 연·월·일 선택으로 받고, 양력 입력칸과 값을 따로 둡니다.
@@ -210,26 +212,30 @@ function drawCard(){
  const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
  const serif='Batang, "바탕", "Songti SC", Georgia, serif',sans='"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
  const c=state.chart,m=state.model,p=state.profile,counts=m.features[0].counts;
- g.fillStyle='#f8f9f5';g.fillRect(0,0,W,H);g.strokeStyle='#cdd6cb';g.lineWidth=3;g.strokeRect(36,36,W-72,H-72);
- g.fillStyle='#39644b';g.font='bold 30px '+sans;g.fillText('四柱命理 · 술술사주',80,110);
- g.fillStyle='#192e28';g.font='bold 64px '+serif;g.fillText(displayName(p)+'의 사주',80,200);
- g.fillStyle='#51635a';g.font='30px '+sans;const fixes=[c.adjustments.some(a=>a.startsWith('서머타임'))&&'서머타임 보정',c.options?.offset30&&c.adjustments.some(a=>a.includes('30분'))&&'30분 보정',c.options?.zasi==='jeong'&&'정자시'].filter(Boolean);
+ const display='Jua, '+sans,round=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+ g.fillStyle='#f9ede7';g.fillRect(0,0,W,H);g.fillStyle='#fffaf7';round(36,36,W-72,H-72,48);
+ g.fillStyle='#7b6fd6';g.beginPath();g.arc(100,100,26,0,Math.PI*2);g.fill();g.fillStyle='#fff';g.font='28px '+display;g.textAlign='center';g.fillText('술',100,110);g.textAlign='left';
+ g.fillStyle='#7b6fd6';g.font='32px '+display;g.fillText('술술사주',140,112);
+ g.fillStyle='#24212f';g.font='68px '+display;g.fillText(displayName(p)+'의 사주',80,200);
+ g.fillStyle='#6b6472';g.font='30px '+sans;const fixes=[c.adjustments.some(a=>a.startsWith('서머타임'))&&'서머타임 보정',c.options?.offset30&&c.adjustments.some(a=>a.includes('30분'))&&'30분 보정',c.options?.zasi==='jeong'&&'정자시'].filter(Boolean);
  g.fillText(c.solarDate+' 양력 · '+(p?.birth?.time||'시간 미상')+(fixes.length?' ('+fixes.join(', ')+')':''),80,250);
- const keys=['hour','day','month','year'],bw=210,gap=20,x0=(W-(bw*4+gap*3))/2,colors=[['#d1e6ca','#27482f'],['#efdbd1','#703b32'],['#eee1bc','#624b1e'],['#e2e3de','#454b48'],['#d0e1e7','#2c5060']];
- keys.forEach((k,i)=>{const x=x0+i*(bw+gap);g.fillStyle='#51635a';g.font='bold 28px '+sans;g.textAlign='center';g.fillText(names[k],x+bw/2,320);
+ const keys=['hour','day','month','year'],bw=210,gap=20,x0=(W-(bw*4+gap*3))/2,colors=[['#dff3d4','#3f7a2e','#8fd07a'],['#fde0d7','#a8472c','#f2937a'],['#fcefcf','#8a6514','#f2c46b'],['#eceff5','#4b4655','#b9c0d0'],['#dcecfb','#2f6596','#8ec5f2']];
+ keys.forEach((k,i)=>{const x=x0+i*(bw+gap);g.fillStyle='#6b6472';g.font='bold 28px '+sans;g.textAlign='center';g.fillText(names[k],x+bw/2,320);
   ['stem','branch'].forEach((part,j)=>{const y=340+j*190,meta=Rules.meta(c,k,part);
-   if(!meta){g.fillStyle='#ffffff';g.fillRect(x,y,bw,175);g.fillStyle='#8a978f';g.font='28px '+sans;g.fillText(k==='hour'?'시간 미상':'미확정',x+bw/2,y+100);return}
-   const e=elementKo.indexOf(meta.element);g.fillStyle=colors[e][0];g.fillRect(x,y,bw,175);if(k==='day'&&part==='stem'){g.strokeStyle='#527c51';g.lineWidth=6;g.strokeRect(x+3,y+3,bw-6,169)}
+   if(!meta){g.fillStyle='#f1ebe7';round(x,y,bw,175,28);g.fillStyle='#8a8290';g.font='28px '+sans;g.fillText(k==='hour'?'시간 미상':'미확정',x+bw/2,y+100);return}
+   const e=elementKo.indexOf(meta.element);g.fillStyle=colors[e][0];round(x,y,bw,175,28);if(k==='day'&&part==='stem'){g.strokeStyle='#7b6fd6';g.lineWidth=7;g.beginPath();g.roundRect(x+4,y+4,bw-8,167,24);g.stroke()}
    g.fillStyle=colors[e][1];g.font='96px '+serif;g.fillText(meta.han,x+bw/2,y+110);g.font='26px '+sans;g.fillText(meta.ko+' · '+meta.element,x+bw/2,y+155)})});
- g.textAlign='left';g.fillStyle='#192e28';g.font='bold 34px '+serif;g.fillText('오행 분포',80,780);
- const max=Math.max(4,...counts);counts.forEach((n,i)=>{const y=810+i*58;g.fillStyle=colors[i][1];g.font='bold 30px '+serif;g.fillText(elementHan[i]+' '+elementKo[i],80,y+32);g.fillStyle='#e7ece4';g.fillRect(230,y+8,640,30);g.fillStyle=colors[i][1];g.globalAlpha=.75;g.fillRect(230,y+8,640*n/max,30);g.globalAlpha=1;g.fillStyle='#192e28';g.font='bold 30px '+sans;g.fillText(String(n),900,y+33)});
+ g.textAlign='left';g.fillStyle='#24212f';g.font='40px '+display;g.fillText('오행 분포',80,780);
+ const max=Math.max(4,...counts);counts.forEach((n,i)=>{const y=810+i*58;g.fillStyle=colors[i][1];g.font='bold 30px '+serif;g.fillText(elementHan[i]+' '+elementKo[i],80,y+32);g.fillStyle='#f1ebe7';round(230,y+8,640,30,15);if(n){g.fillStyle=colors[i][2];round(230,y+8,Math.max(30,640*n/max),30,15)}g.fillStyle='#24212f';g.font='bold 30px '+sans;g.fillText(String(n),900,y+33)});
  const d=Luck.daewoon(c,p?.gender),lines=['2027 정미년 연운 · '+Rules.kin(c,CalendarEngine.year2027).name+'('+Story.notes[Rules.kin(c,CalendarEngine.year2027).name].title+')'];
  if(d.status==='확인'&&d.current2027)lines.push('2027년의 대운 · '+d.current2027.name+' ('+d.current2027.age+'~'+d.current2027.endAge+'세, '+d.current2027.kin+')');
- g.font='32px '+sans;g.fillStyle='#192e28';lines.forEach((t,i)=>g.fillText(t,80,1150+i*52));
- g.fillStyle='#51635a';g.font='24px '+sans;g.fillText('일간(굵은 테두리)을 기준으로 읽는 만세력 · 규칙 기반 풀이',80,1270);
+ g.font='32px '+sans;g.fillStyle='#24212f';lines.forEach((t,i)=>g.fillText(t,80,1150+i*52));
+ g.fillStyle='#6b6472';g.font='24px '+sans;g.fillText('일간(굵은 테두리)을 기준으로 읽는 만세력 · 규칙 기반 풀이',80,1270);
  return cv;
 }
-function saveCard(){
+// 카드 글꼴(Jua)이 아직 안 받아졌으면 받은 뒤 그립니다.
+function saveCard(){(document.fonts?document.fonts.load('40px Jua').catch(()=>{}):Promise.resolve()).then(saveCardNow)}
+function saveCardNow(){
  const cv=drawCard(),name='사주카드-'+displayName(state.profile).replace(/[\\/:*?"<>|\s]+/g,'_')+'.png';
  cv.toBlob(async blob=>{
   if(!blob)return;const file=new File([blob],name,{type:'image/png'});
