@@ -161,7 +161,7 @@ function drawCard(){
  const serif='Batang, "바탕", "Songti SC", Georgia, serif',sans='"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
  const c=state.chart,m=state.model,p=state.profile,counts=m.features[0].counts;
  g.fillStyle='#f8f9f5';g.fillRect(0,0,W,H);g.strokeStyle='#cdd6cb';g.lineWidth=3;g.strokeRect(36,36,W-72,H-72);
- g.fillStyle='#39644b';g.font='bold 30px '+sans;g.fillText('四柱命理 · 사주해설',80,110);
+ g.fillStyle='#39644b';g.font='bold 30px '+sans;g.fillText('四柱命理 · 술술사주',80,110);
  g.fillStyle='#192e28';g.font='bold 64px '+serif;g.fillText(displayName(p)+'의 사주',80,200);
  g.fillStyle='#51635a';g.font='30px '+sans;const fixes=[c.adjustments.some(a=>a.startsWith('서머타임'))&&'서머타임 보정',c.options?.offset30&&c.adjustments.some(a=>a.includes('30분'))&&'30분 보정',c.options?.zasi==='jeong'&&'정자시'].filter(Boolean);
  g.fillText(c.solarDate+' 양력 · '+(p?.birth?.time||'시간 미상')+(fixes.length?' ('+fixes.join(', ')+')':''),80,250);
