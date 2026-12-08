@@ -24,9 +24,17 @@ test('한국천문연구원 2027 달력자료의 각 음력 월초 일진', () =
   }
 });
 
-test('야자시를 당일로 보고 자정에 일주·시간을 전환', () => {
+test('야자시: 23시대는 일주를 당일로, 시간은 다음 날 자시 천간으로', () => {
+  // 甲子일 23시대 → 일주 甲子, 시주 丙子 (다음 날 乙일의 자시)
+  assert.deepEqual(at('2000-01-07','23:00').day,{stem:0,branch:0});
+  assert.deepEqual(at('2000-01-07','23:00').hour,{stem:2,branch:0});
   assert.deepEqual(at('2000-01-07','23:59').day,{stem:0,branch:0});
-  assert.deepEqual(at('2000-01-07','23:59').hour,{stem:0,branch:0});
+  assert.deepEqual(at('2000-01-07','23:59').hour,{stem:2,branch:0});
+  // 22:59는 그날 亥시 (甲일 → 乙亥)
+  assert.deepEqual(at('2000-01-07','22:59').hour,{stem:1,branch:11});
+  // 癸일 23시대는 다음 날 甲일의 자시 → 甲子
+  assert.deepEqual(at('2000-01-16','23:30').day,{stem:9,branch:9});
+  assert.deepEqual(at('2000-01-16','23:30').hour,{stem:0,branch:0});
   assert.deepEqual(at('2000-01-08','00:00').day,{stem:1,branch:1});
   assert.deepEqual(at('2000-01-08','00:00').hour,{stem:2,branch:0});
 });

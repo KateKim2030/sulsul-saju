@@ -1,33 +1,107 @@
 "use strict";
 const app = document.querySelector('#app'), modal = document.querySelector('#modal');
-const savedKey = 'palja-theater-birth-v1';
-const state = {birth:null, chart:null, model:null, target:'natal', page:'home',  scope:'원국', contexts:[]};
+const legacyKey = 'palja-theater-birth-v1', profileKey = 'palja-profiles-v1';
+const state = {profile:null, chart:null, model:null, target:'natal', page:'home', scope:'원국', contexts:[], formFor:undefined, todayDate:null, partnerId:null};
 const names = {hour:'시주',day:'일주',month:'월주',year:'년주'};
-const tabs = {natal:'내 사주',season:'연간 운세',months:'월별 운세',features:'사주 특징'};
+const tabs = {natal:'내 사주',daewoon:'대운',season:'2027 연운',months:'월별 운세',today:'오늘 운세',match:'궁합',features:'사주 특징'};
 const paths = {
  book:'<path d="M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 6v14"/>',
  moon:'<path d="M16 3a8 8 0 1 0 5 13A9 9 0 0 1 16 3zM5 3v4M3 5h4"/>',
  lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
- calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18m-13 4h2m3 0h2m-7 3h2"/>'
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 10h18m-13 4h2m3 0h2m-7 3h2"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ download:'<path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/>'
 };
 const icon = k => '<svg aria-hidden="true" viewBox="0 0 24 24">'+paths[k]+'</svg>';
 document.querySelector('#brand-icon').innerHTML=icon('book');
 document.querySelector('#book-icon').innerHTML=icon('book');
 const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(label,go,cls='tiny')=>'<button type="button" class="'+cls+'" data-go="'+go+'">'+label+'</button>';
-const stored=()=>{try{return JSON.parse(localStorage.getItem(savedKey))}catch{return null}};
-function erase(){try{localStorage.removeItem(savedKey);return true}catch{return false}}
+const hanStem='甲乙丙丁戊己庚辛壬癸', hanBranch='子丑寅卯辰巳午未申酉戌亥';
+function pillarText(p){return p?hanStem[p.stem]+hanBranch[p.branch]:'미확정'}
+
+/* ---------- 여러 사람 저장 ---------- */
+// {list:[{id,name,gender,birth}], last:id}. 예전 한 명 저장(legacyKey)은 처음 읽을 때 옮깁니다.
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function loadProfiles(){
+ try{const v=JSON.parse(localStorage.getItem(profileKey));if(v&&Array.isArray(v.list))return v}catch{}
+ try{const old=JSON.parse(localStorage.getItem(legacyKey));if(old&&old.date){const p={id:newId(),name:'나',gender:'',birth:old},v={list:[p],last:p.id};localStorage.setItem(profileKey,JSON.stringify(v));localStorage.removeItem(legacyKey);return v}}catch{}
+ return {list:[],last:null};
+}
+function saveProfiles(v){try{localStorage.setItem(profileKey,JSON.stringify(v));return true}catch{return false}}
+const findProfile=id=>loadProfiles().list.find(p=>p.id===id)||null;
+function upsertProfile(p){const v=loadProfiles(),i=v.list.findIndex(x=>x.id===p.id);if(i<0)v.list.push(p);else v.list[i]=p;v.last=p.id;return saveProfiles(v)}
+function removeProfile(id){const v=loadProfiles();v.list=v.list.filter(x=>x.id!==id);if(v.last===id)v.last=v.list[0]?.id||null;return saveProfiles(v)}
+const displayName=p=>p&&p.name?p.name:'이름 없음';
+
 function popup(html){document.querySelector('#modal-body').innerHTML=html;if(!modal.open)modal.showModal()}
 document.querySelector('#close').onclick=()=>modal.close();
 modal.onclick=e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close()}};
-function openGuide(){popup('<div class="micro">역법과 해석 방법</div><h2>계산 기준</h2><h3>입력 범위와 시간</h3><p>대한민국 출생 기준이며, 음력을 양력으로 변환한 뒤 1909년 1월 1일부터 2027년 12월 31일까지 계산합니다. 출생 당시 한국 표준시를 입력하세요. 서머타임으로 기록한 시각은 1시간을 빼고 자정을 넘으면 날짜도 조정합니다.</p><h3>네 기둥이 바뀌는 때</h3><p>입춘에 연주를, 12절입에 월주를 바꿉니다. 당시 표준시의 00시에 일주를 바꾸며 자시는 23시~다음 날 01시 전입니다. 진태양시 보정은 적용하지 않습니다.</p><p>시간을 모르면 시주를 비워 둡니다. 절입일에는 시각에 따라 달라지는 기둥도 보류합니다. 월별 풀이의 기간 경계는 뒤 기간의 시작 시각입니다.</p><h3>역법 자료</h3><p>음양력 변환은 korean-lunar-calendar, 태양 황경은 Astronomy Engine을 바탕으로 계산합니다. 두 라이브러리는 MIT 라이선스입니다. 2027년 절입은 한국천문연구원의 분 단위 자료를 따릅니다.</p><p><a href="https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2027" target="_blank" rel="noopener">한국천문연구원 2027년 달력자료</a> · <a href="calendar-sources.txt" target="_blank" rel="noopener">데이터 출처와 라이선스</a></p><h3>풀이와 개인정보</h3><p><a href="https://encykorea.aks.ac.kr/Article/E0025957" target="_blank" rel="noopener">한국민족문화대백과사전의 사주 해설</a>에서 일간과 생극·합충의 기본 개념을 확인할 수 있습니다. 각 풀이에는 일간, 오행의 생극 관계, 합·충 등 적용한 명리 규칙과 해당 글자가 표시됩니다. 질문 답변도 이 기기에서 생성합니다. 출생 정보는 저장을 선택할 때만 이 브라우저에 남습니다.</p>')}
+function openGuide(){popup('<div class="micro">역법과 해석 방법</div><h2>계산 기준</h2><h3>입력 범위와 시간</h3><p>대한민국 출생 기준이며, 음력을 양력으로 변환한 뒤 1909년 1월 1일부터 2027년 12월 31일까지 계산합니다. 출생 당시 시계 시각을 입력하세요.</p><h3>서머타임</h3><p>1948~1951년, 1955~1960년, 1987~1988년의 서머타임 기간에 태어났다면 기본으로 시계 시각에서 1시간을 빼 표준시로 계산합니다(IANA 시간대 자료 기준). 기록이 이미 표준시라면 \'시간 계산 옵션\'에서 끌 수 있습니다.</p><h3>네 기둥이 바뀌는 때</h3><p>입춘에 연주를, 12절입에 월주를 바꿉니다. 자시는 23시~다음 날 01시 전입니다. 기본은 야자시로, 23시대는 일주를 그날로 두고 시주의 천간은 다음 날 자시를 따릅니다. 정자시를 고르면 23시부터 다음 날 일주를 씁니다.</p><p>\'30분 보정\'을 켜면 한국의 실제 경도(약 동경 127.5°)에 맞춰 시계를 30분 늦춘 시각으로 일주와 시주를 정합니다. 표준시가 이미 동경 127.5° 기준이던 1912년 이전과 1954~1961년에는 보정하지 않습니다. 절입은 보정하지 않은 표준시로 비교합니다.</p><p>시간을 모르면 시주를 비워 둡니다. 절입일에는 시각에 따라 달라지는 기둥도 보류합니다. 월별 풀이의 기간 경계는 뒤 기간의 시작 시각입니다.</p><h3>대운</h3><p>양년생 남성과 음년생 여성은 순행, 그 밖에는 역행합니다. 출생에서 다음(순행) 또는 이전(역행) 절입까지의 날수를 3으로 나눠 대운수를 정하고, 월주에서 한 칸씩 나아가거나 물러나 10년 단위 대운을 세웁니다. 나이는 만 나이 기준의 근삿값입니다.</p><h3>역법 자료</h3><p>음양력 변환은 korean-lunar-calendar, 태양 황경은 Astronomy Engine을 바탕으로 계산합니다. 두 라이브러리는 MIT 라이선스입니다. 2027년 절입은 한국천문연구원의 분 단위 자료를 따릅니다.</p><p><a href="https://astro.kasi.re.kr/kor/life/post/calendarData?search_year=2027" target="_blank" rel="noopener">한국천문연구원 2027년 달력자료</a> · <a href="calendar-sources.txt" target="_blank" rel="noopener">데이터 출처와 라이선스</a></p><h3>풀이와 개인정보</h3><p><a href="https://encykorea.aks.ac.kr/Article/E0025957" target="_blank" rel="noopener">한국민족문화대백과사전의 사주 해설</a>에서 일간과 생극·합충의 기본 개념을 확인할 수 있습니다. 각 풀이에는 일간, 오행의 생극 관계, 합·충 등 적용한 명리 규칙과 해당 글자가 표시됩니다. 질문 답변도 이 기기에서 생성합니다. 출생 정보는 저장을 선택할 때만 이 브라우저에 남습니다.</p>')}
+
+/* ---------- 홈 ---------- */
 function home(){
- const cards=[['book','원국 해석','일간의 성향과 오행의 분포','natal'],['moon','2027년 연운','정미년과 내 사주의 관계','season'],['calendar','월별 운세','절입 전후로 살펴보는 열두 달','months']];
+ const cards=[['book','원국 해석','일간의 성향과 오행의 분포','natal'],['user','대운','10년 단위로 흐르는 큰 운','daewoon'],['moon','2027년 연운','정미년과 내 사주의 관계','season'],['calendar','월별 운세','절입 전후로 살펴보는 열두 달','months'],['calendar','오늘 운세','오늘의 일진과 내 사주','today'],['user','궁합','저장한 두 사람의 사주 비교','match']];
  const cycle=[['木','목','나무'],['火','화','불'],['土','토','흙'],['金','금','쇠'],['水','수','물']];
- return '<section class="hero"><div><div class="kicker">四柱命理</div><h1>나의 사주,<br>글자부터 풀이까지</h1><p class="intro">태어난 날의 일간을 기준으로 성향과 오행의 관계를 읽고,<br>2027년 한 해와 열두 달의 흐름을 살펴보세요.</p>'+button(icon('book')+' 내 사주 풀이 보기','start','btn primary')+'<div class="preview-note">'+icon('lock')+' 회원가입 없이 이 기기에서 계산합니다.</div></div><figure class="cycle"><figcaption>오행의 상생 순환</figcaption><div class="wheel"><div class="wheel-center"><b>五行</b><small>오행</small></div>'+cycle.map(([h,k,v],i)=>'<div class="el el'+i+'"><b>'+h+'</b><small>'+k+' · '+v+'</small></div>').join('')+'</div><p>목 → 화 → 토 → 금 → 수 → 목</p></figure></section><section class="program"><div class="section-top"><h2>사주풀이 살펴보기</h2></div><div class="cards">'+cards.map(([i,t,d,v])=>button('<span class="iconbox">'+icon(i)+'</span><span><b>'+t+'</b><small>'+d+'</small></span>','program-'+v,'program-card')).join('')+'</div></section>'}
+ const saved=loadProfiles().list;
+ const people=saved.length?'<section class="program"><div class="section-top"><h2>저장한 사람</h2>'+button('+ 새 사람 입력','new')+'</div><div class="people">'+saved.map(p=>button('<span class="iconbox">'+icon('user')+'</span><span><b>'+esc(displayName(p))+'</b><small>'+esc(p.birth.date)+' · '+(p.birth.calendar==='lunar'?'음력'+(p.birth.leap?'(윤달)':''):'양력')+(p.birth.time?' · '+esc(p.birth.time):' · 시간 미상')+'</small></span>','open-'+p.id,'program-card')).join('')+'</div></section>':'';
+ return '<section class="hero"><div><div class="kicker">四柱命理</div><h1>나의 사주,<br>글자부터 풀이까지</h1><p class="intro">태어난 날의 일간을 기준으로 성향과 오행의 관계를 읽고,<br>대운과 2027년 한 해, 열두 달의 흐름을 살펴보세요.</p>'+button(icon('book')+' 내 사주 풀이 보기','start','btn primary')+'<div class="preview-note">'+icon('lock')+' 회원가입 없이 이 기기에서 계산합니다.</div></div><figure class="cycle"><figcaption>오행의 상생 순환</figcaption><div class="wheel"><div class="wheel-center"><b>五行</b><small>오행</small></div>'+cycle.map(([h,k,v],i)=>'<div class="el el'+i+'"><b>'+h+'</b><small>'+k+' · '+v+'</small></div>').join('')+'</div><p>목 → 화 → 토 → 금 → 수 → 목</p></figure></section>'+people+'<section class="program"><div class="section-top"><h2>사주풀이 살펴보기</h2></div><div class="cards">'+cards.map(([i,t,d,v])=>button('<span class="iconbox">'+icon(i)+'</span><span><b>'+t+'</b><small>'+d+'</small></span>','program-'+v,'program-card')).join('')+'</div></section>'}
+
+/* ---------- 출생 정보 입력 ---------- */
+// 음력 날짜는 연·월·일 선택으로 받고, 양력 입력칸과 값을 따로 둡니다.
+const lunarTable=()=>globalThis.PaljaCalendarData.lunar;
+const lunarYears=()=>Object.keys(lunarTable()).map(Number).sort((a,b)=>a-b);
+function lunarDays(year,month,leap){
+ const row=lunarTable()[year];if(!row||!month)return 30;
+ const [,repeated,lengths]=row;if(leap&&month!==repeated)return 30;
+ const position=month-1+Number(repeated>0&&(month>repeated||leap));
+ return 29+Number(lengths[position]);
+}
+const options=(values,selected,blank,unit)=>'<option value="">'+blank+'</option>'+values.map(v=>'<option value="'+v+'" '+(v===selected?'selected':'')+'>'+v+unit+'</option>').join('');
+const range=(from,to)=>Array.from({length:to-from+1},(_,i)=>from+i);
+function lunarFields(y,m,d,leap){
+ return '<select name="ly" aria-label="음력 연도">'+options(lunarYears(),y,'연도','년')+'</select><select name="lm" aria-label="음력 월">'+options(range(1,12),m,'월','월')+'</select><select name="ld" aria-label="음력 일">'+options(range(1,lunarDays(y,m,leap)),d,'일','일')+'</select>';
+}
+function leapHint(year){const row=lunarTable()[year];return !year?'':row&&row[1]?year+'년에는 윤'+row[1]+'월이 있어요.':year+'년에는 윤달이 없어요.'}
+function syncLunar(f){
+ const y=Number(f.ly.value)||null,m=Number(f.lm.value)||null,d=Number(f.ld.value)||null,row=lunarTable()[y];
+ // 고른 해·달에 윤달이 없으면 윤달 선택을 막습니다.
+ f.leap.disabled=Boolean(y&&m&&!(row&&row[1]===m));if(f.leap.disabled)f.leap.checked=false;
+ const max=lunarDays(y,m,f.leap.checked);
+ f.ld.innerHTML=options(range(1,max),d&&d<=max?d:null,'일','일');
+ document.querySelector('#leap-hint').textContent=leapHint(y);
+}
+function setCalendar(f,lunar){
+ document.querySelector('#solar-box').hidden=lunar;document.querySelector('#lunar-box').hidden=!lunar;document.querySelector('#leap-box').hidden=!lunar;
+ f.date.disabled=lunar;f.date.required=!lunar;
+ for(const s of [f.ly,f.lm,f.ld]){s.disabled=!lunar;s.required=lunar}
+ document.querySelector('#date-label').htmlFor=lunar?'':'date';
+ document.querySelector('#form-error').textContent='';
+ if(lunar)syncLunar(f);
+ dstHint(f);
+}
+// 입력한 양력 날짜·시각이 서머타임 기간이면 알려 줍니다(음력은 제출 후 결과에서 안내).
+function dstHint(f){
+ const box=document.querySelector('#dst-hint');if(!box)return;
+ const solar=f.calendar.value==='solar'&&f.date.value&&f.time.value&&!f.unknown.checked;
+ const period=solar&&CalendarEngine.inDaylightSaving(f.date.value+'T'+f.time.value);
+ box.textContent=period?'이 시각은 서머타임 기간('+period[0].slice(0,10)+' ~ '+period[1].slice(0,10)+')이에요. '+(f.dst.checked?'1시간을 빼서 계산해요.':'보정하지 않고 계산해요.'):'';
+}
 function form(){
- const b=state.birth||stored()||{}, lunar=b.calendar==='lunar',unknown=b.time===null;
- return '<section class="page">'+button('‹ &nbsp; 처음으로','home','crumb')+'<div class="kicker">만세력 계산</div><h1>출생 정보 입력</h1><p class="muted">태어난 날짜와 시각을 기준으로 원국과 운세를 계산합니다.</p><form id="birth" class="panel"><fieldset><legend>달력 종류</legend><div class="segmented">'+['solar','lunar'].map((v,i)=>'<label><input type="radio" name="calendar" value="'+v+'" '+((i===1)===lunar?'checked':'')+'> '+['양력','음력'][i]+'</label>').join('')+'</div></fieldset><div class="formrow"><label for="date">생년월일</label><input id="date" name="date" type="'+(lunar?'text':'date')+'" placeholder="YYYY-MM-DD" value="'+esc(b.date)+'" required><small>양력 환산 기준 1909~2027년</small></div><label id="leap-box" class="check" '+(lunar?'':'hidden')+'><input name="leap" type="checkbox" '+(b.leap?'checked':'')+'> 윤달에 태어났어요 <small>(선택하지 않으면 평달)</small></label><div class="formrow"><label for="time">출생 시각</label><input id="time" name="time" type="time" value="'+esc(b.time)+'" '+(unknown?'disabled':'required')+'><label class="check"><input name="unknown" type="checkbox" '+(unknown?'checked':'')+'> 태어난 시간을 몰라요</label></div><p class="muted">대한민국 출생 · 출생 당시 한국 표준시 기준<br><small>서머타임 시계로 기록했다면 1시간을 빼고 자정을 넘으면 날짜도 조정하세요.</small></p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><label class="check"><input name="save" type="checkbox" '+(stored()?'checked':'')+'> 이 기기에 출생 정보 저장</label><div id="saved-tools">'+(stored()?button('저장한 정보 삭제','forget'):'')+'</div><p id="form-error" class="error" role="alert"></p><button class="btn primary">'+icon('book')+' 내 사주 풀이 보기</button></form></section>'}
+ const p=state.formFor===undefined?(state.profile||findProfile(loadProfiles().last)):state.formFor;
+ const b=p?.birth||{}, lunar=b.calendar==='lunar',unknown=b.time===null, saved=p&&findProfile(p.id);
+ const [ly,lm,ld]=lunar&&/^\d{4}-\d{2}-\d{2}$/.test(b.date||'')?b.date.split('-').map(Number):[null,null,null];
+ const radio=(name,list,current)=>list.map(([v,t])=>'<label><input type="radio" name="'+name+'" value="'+v+'" '+(v===current?'checked':'')+'> '+t+'</label>').join('');
+ return '<section class="page">'+button('‹ &nbsp; 처음으로','home','crumb')+'<div class="kicker">만세력 계산</div><h1>'+(saved?esc(displayName(p))+'의 출생 정보':'출생 정보 입력')+'</h1><p class="muted">태어난 날짜와 시각을 기준으로 원국과 운세를 계산합니다.</p>'+(saved?'<p>'+button('+ 다른 사람 새로 입력','new')+'</p>':'')+'<form id="birth" class="panel"><input type="hidden" name="pid" value="'+esc(saved?p.id:'')+'">'+
+ '<div class="formrow"><label for="pname">이름 또는 별칭</label><input id="pname" name="pname" maxlength="20" placeholder="예: 나, 엄마, 민수" value="'+esc(p?.name||'')+'"></div>'+
+ '<fieldset><legend>성별 <small>(대운 방향 계산에 써요)</small></legend><div class="segmented">'+radio('gender',[['female','여성'],['male','남성']],p?.gender||'')+'</div></fieldset>'+
+ '<fieldset style="margin-top:18px"><legend>달력 종류</legend><div class="segmented">'+radio('calendar',[['solar','양력'],['lunar','음력']],lunar?'lunar':'solar')+'</div></fieldset>'+
+ '<div class="formrow"><label id="date-label" '+(lunar?'':'for="date"')+'>생년월일</label><div id="solar-box" '+(lunar?'hidden':'')+'><input id="date" name="date" type="date" min="1909-01-01" max="2027-12-31" value="'+(lunar?'':esc(b.date))+'" '+(lunar?'disabled':'required')+'></div><div id="lunar-box" class="ymd" role="group" aria-labelledby="date-label" '+(lunar?'':'hidden')+'>'+lunarFields(ly,lm,ld,!!b.leap)+'</div><small>양력 환산 기준 1909~2027년</small></div><div id="leap-box" '+(lunar?'':'hidden')+'><label class="check"><input name="leap" type="checkbox" '+(b.leap?'checked':'')+'> 윤달에 태어났어요 <small>(선택하지 않으면 평달)</small></label><small id="leap-hint" class="muted">'+leapHint(ly)+'</small></div>'+
+ '<div class="formrow"><label for="time">출생 시각</label><input id="time" name="time" type="time" value="'+esc(b.time)+'" '+(unknown?'disabled':'required')+'><label class="check"><input name="unknown" type="checkbox" '+(unknown?'checked':'')+'> 태어난 시간을 몰라요</label><small id="dst-hint" class="notice" aria-live="polite"></small></div>'+
+ '<details class="options"'+(b.zasi==='jeong'||b.offset30||b.dst===false?' open':'')+'><summary>시간 계산 옵션</summary><fieldset><legend>23시대(자시) 기준</legend><div class="segmented">'+radio('zasi',[['ya','야자시 (기본)'],['jeong','정자시']],b.zasi||'ya')+'</div><small>야자시: 23시대도 그날 일주 · 정자시: 23시부터 다음 날 일주</small></fieldset><label class="check"><input name="offset30" type="checkbox" '+(b.offset30?'checked':'')+'> 30분 보정 <small>(동경 127.5° 기준, 시주 경계가 23:30·01:30…)</small></label><label class="check"><input name="dst" type="checkbox" '+(b.dst===false?'':'checked')+'> 서머타임 기간이면 1시간 빼기 <small>(1948~51, 1955~60, 1987~88년)</small></label></details>'+
+ '<p class="muted">대한민국 출생 · 출생 당시 시계 시각 기준</p><hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><label class="check"><input name="save" type="checkbox" '+(saved||!p?'checked':'')+'> 이 기기에 저장 <small>(여러 명 저장해 궁합을 볼 수 있어요)</small></label><div id="saved-tools">'+(saved?button('이 사람 정보 삭제','forget'):'')+'</div><p id="form-error" class="error" role="alert"></p><button class="btn primary">'+icon('book')+' 사주 풀이 보기</button></form></section>'}
+
+/* ---------- 결과 화면 공통 ---------- */
 function heading(k,title,desc=''){return '<div class="heading"><div class="kicker">'+k+'</div><h1>'+esc(title)+'</h1>'+(desc?'<p class="muted">'+esc(desc)+'</p>':'')+'</div>'}
 function grid(refs=[]){
  return '<div class="pillars">'+Object.entries(names).map(([p,label])=>'<div class="pillar"><strong>'+label+'</strong>'+(!state.chart.pillars[p]?'<div class="empty">'+(p==='hour'?'시간 미상':'경계 미확정')+'</div>':['stem','branch'].map(part=>{
@@ -35,49 +109,151 @@ function grid(refs=[]){
  }).join(''))+'</div>').join('')+'</div>'}
 function evidence(e){if(!e)return '';return '<details class="panel"><summary>판정 근거와 만세력 글자</summary><h3>'+esc(e.term)+'</h3><p>'+esc(e.reason)+'</p><p>'+e.letters.map(x=>'<span class="term">'+esc(x)+'</span>').join(' ')+'</p><div class="sheet">'+grid(e.refs)+'</div></details>'}
 function qa(context){const id=state.contexts.push(context)-1;return '<details class="qa"><summary>이 풀이에 질문하기</summary><p class="muted">이 해석의 시기·근거·생활 속 적용을 규칙 기반으로 답해요.</p><div class="chips">'+['어떤 글자가 근거인가요?','이 풀이의 뜻은 무엇인가요?','원국의 특징인가요, 올해의 운인가요?'].map(q=>'<button class="chip" data-q="'+id+'">'+q+'</button>').join('')+'</div><form data-ask="'+id+'"><input required maxlength="300" aria-label="직접 질문" placeholder="이 대목에 대해 직접 묻기"><button class="btn">묻기</button></form><div aria-live="polite" class="reply"></div></details>'}
-function natal(){const m=state.model,c=state.chart;return heading('원국 해석',m.title,m.intro)+'<article class="sheet"><h2>내 만세력</h2>'+grid()+'<p class="paperhint">일간은 나를 나타내는 글자입니다. 글자를 눌러 뜻을 확인하세요.</p>'+(c.note?'<p>'+esc(c.note)+'</p>':'')+(c.alternatives||[]).map(v=>'<p>'+esc(v.label)+' · '+['year','month'].map(p=>names[p]+' '+pillarText(v[p])).join(' / ')+'</p>').join('')+'</article>'+m.sections.map(v=>'<article class="panel reading"><h2>'+esc(v.title)+'</h2><p>'+esc(v.text)+'</p></article>').join('')+evidence(m.evidence)+qa({type:'natal'})}
-function pillarText(p){return p?'甲乙丙丁戊己庚辛壬癸'[p.stem]+'子丑寅卯辰巳午未申酉戌亥'[p.branch]:'미확정'}
+const elementKo=['목','화','토','금','수'], elementHan=['木','火','土','金','水'];
+function elementBars(counts){
+ const max=Math.max(4,...counts);
+ return '<div class="elbars" role="img" aria-label="오행 분포 '+counts.map((n,i)=>elementKo[i]+' '+n).join(', ')+'">'+counts.map((n,i)=>'<div class="elbar e'+i+'"><span class="elname"><b>'+elementHan[i]+'</b> '+elementKo[i]+'</span><span class="track"><span style="width:'+(n/max*100)+'%"></span></span><span class="elcount">'+n+'</span></div>').join('')+'</div>'}
+function adjustNotes(c){return (c.adjustments||[]).map(a=>'<p class="notice">'+esc(a)+'</p>').join('')}
+
+/* ---------- 탭별 화면 ---------- */
+function natal(){const m=state.model,c=state.chart,counts=m.features[0].counts;return heading('원국 해석',m.title,m.intro)+'<article class="sheet"><div class="section-top"><h2>내 만세력</h2>'+button(icon('download')+' 결과 카드 저장','card','tiny cardbtn')+'</div>'+grid()+'<p class="paperhint">일간은 나를 나타내는 글자입니다. 글자를 눌러 뜻을 확인하세요.</p>'+adjustNotes(c)+(c.note?'<p>'+esc(c.note)+'</p>':'')+(c.alternatives||[]).map(v=>'<p>'+esc(v.label)+' · '+['year','month'].map(p=>names[p]+' '+pillarText(v[p])).join(' / ')+'</p>').join('')+'</article><article class="panel"><h2>오행 분포</h2>'+elementBars(counts)+'<p class="muted">겉으로 드러난 천간과 지지 본기를 한 글자씩 센 개수예요. 지장간과 계절 가중치는 넣지 않았어요.</p></article>'+m.sections.map(v=>'<article class="panel reading"><h2>'+esc(v.title)+'</h2><p>'+esc(v.text)+'</p></article>').join('')+evidence(m.evidence)+qa({type:'natal'})}
+function daewoonPage(){
+ const d=Luck.daewoon(state.chart,state.profile?.gender);
+ if(d.status!=='확인')return heading('대운','10년 단위 대운')+'<article class="panel"><h2>대운을 계산하려면</h2><p>'+esc(d.reason)+'</p>'+(d.status==='성별 필요'?'<p>'+button('출생 정보에서 성별 선택','form','btn primary')+'</p>':'')+'</article>';
+ const cur=d.current2027,n=Story.notes;
+ return heading('대운','10년 단위 대운','대운수 '+d.startAge+' · '+(d.forward?'순행':'역행')+' · 2027년 기준 '+(cur?cur.name+' 대운':'대운 시작 전'))+
+ '<article class="sheet"><div class="sectionLabel">대운을 세운 방법</div><p>'+esc(d.rule)+' 정확히는 '+esc(d.exact)+'에 첫 대운이 시작되는 셈이에요.</p>'+(d.timeUnknown?'<p class="notice">출생 시각을 몰라 정오 기준으로 계산했어요. 대운수가 1 정도 달라질 수 있어요.</p>':'')+(d.estimated?'<p class="notice">2028년 소한은 자료 범위 밖이라 추정 시각을 썼어요.</p>':'')+'</article>'+
+ '<div class="dwlist">'+d.list.map(x=>button('<span class="dwage">'+x.age+'~'+x.endAge+'세</span><b>'+x.name+'</b><small>'+x.fromYear+'~'+x.toYear+'</small><small>'+x.kin+' · '+x.rootKin+'</small>','dw-'+x.order,'dwcard'+(x===cur?' lit':''))).join('')+'</div>'+
+ (cur?'<article class="panel reading"><div class="sectionLabel">2027년이 속한 대운 · '+cur.age+'~'+cur.endAge+'세</div><h2>'+cur.name+' 대운 · '+cur.kin+'('+esc(n[cur.kin].title)+')</h2><p>대운의 천간 '+hanStem[cur.pillar.stem]+'은 내 일간에 대해 '+cur.kin+', 지지 '+hanBranch[cur.pillar.branch]+'의 본기는 '+cur.rootKin+'이에요. 대운은 10년 동안 바탕에 깔리는 흐름이라 한 해의 연운보다 천천히 작용한다고 봐요.</p><h3>직업·재물·대인관계</h3><p><b>직업</b> · '+esc(n[cur.kin].work)+'</p><p><b>재물</b> · '+esc(n[cur.kin].money)+'</p><p><b>대인관계</b> · '+esc(n[cur.kin].people)+'</p>'+linksHtml(cur.links,'이 대운과 원국 사이에 해당하는 합·충·신살이 없어요.')+'</article>':'')+
+ '<p class="muted">나이는 만 나이 기준의 근삿값이에요. 대운이 바뀌는 해 전후는 두 대운의 성질을 함께 봐요.</p>'}
+function linksHtml(links,empty){return '<h3>원국과의 합·충·신살</h3>'+(links.length?links.map(l=>'<p><b>'+esc(l.name)+'</b> · '+esc(l.basis)+'</p><p>'+esc(l.reading)+'</p>').join(''):'<p>'+esc(empty)+'</p>')}
 function season(){const s=state.model.season;return heading('정미년 丁未',s.title,'정미년 연운은 2월 4일 입춘부터 시작합니다. 이전 기간은 1·2월 월별 운세에서 확인하세요.')+'<article class="sheet"><div class="sectionLabel">연간 십신과 주요 해석</div><p class="storyline">'+esc(s.summary)+'</p><p>'+esc(s.meaning)+'</p><h3>원국과 정미년의 관계</h3>'+s.links.map(x=>'<p>'+esc(x)+'</p>').join('')+'</article>'+evidence(s.evidence)+qa({type:'season'})+s.areas.map((a,i)=>'<article class="panel"><h2>'+esc(a.title)+'</h2><p>'+esc(a.text)+'</p>'+evidence(a.evidence)+qa({type:'season',area:i})+'</article>').join('')+'<article class="panel"><h2>눈여겨볼 달</h2>'+s.highlights.map(h=>button('<span><b>'+h.month+'월 풀이 보기</b><br><small>'+esc(h.reason)+'</small></span>','ep-'+h.month,'item')).join('')+'</article>'}
 function monthList(){return heading('2027년 운세','월별 운세','양력 1월부터 12월까지, 궁금한 달을 골라 보세요.')+'<div class="monthlist">'+state.model.months.map(m=>button('<span class="num">'+m.month+'월</span><b>'+esc(m.title)+'</b><span>›</span>','ep-'+m.month,'item')).join('')+'</div>'}
 function episode(n){
  const m=state.model.months[n-1], periods=m.periods;
  return button('월별 운세 목록','months','crumb')+heading('월별 운세','2027년 '+n+'월 풀이',periods[1].label.split(' ~ ')[0]+'에 '+periods[1].term+' 절입을 맞아 월주가 바뀝니다.')+periods.map((v,i)=>'<article class="sheet reading"><div class="sectionLabel">'+esc(periods[1].term)+(i?' 이후':' 이전')+' · '+esc(v.label)+'</div><h2>'+esc(v.title)+'</h2><p>'+esc(v.summary)+'</p><h3>연운 및 원국과의 관계</h3><p>'+esc(v.meaning)+'</p><h3>월지 본기의 십신</h3><p>'+esc(v.action)+'</p><h3>직업·재물·대인관계</h3>'+[['직업',v.mode.work],['재물',v.mode.money],['대인관계',v.mode.people]].map(([k,t])=>'<p><b>'+k+'</b> · '+esc(t)+'</p>').join('')+'<h3>이번 월운과 원국의 합·충·신살</h3>'+(v.links.length?v.links.map(l=>'<p><b>'+esc(l.name)+'</b> · '+esc(l.basis)+'</p><p>'+esc(l.reading)+'</p>').join(''):'<p>확정된 원국 글자와 이 월운 사이에 해당하는 합·충·신살이 없습니다.</p>')+evidence(v.evidence)+qa({type:'month',month:n,period:i})+'</article>').join('');
 }
+const localToday=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const clampDate=d=>d<CalendarEngine.firstDate?CalendarEngine.firstDate:d>CalendarEngine.lastDate?CalendarEngine.lastDate:d;
+const shiftDate=(d,days)=>new Date(Date.parse(d+'T00:00:00Z')+days*86400000).toISOString().slice(0,10);
+function todayPage(){
+ const today=localToday(),date=clampDate(state.todayDate||today),r=Luck.dayReading(state.chart,date),n=Story.notes,week='일월화수목금토'[new Date(date+'T00:00:00Z').getUTCDay()];
+ return heading('일진',(date===today?'오늘':Number(date.slice(5,7))+'월 '+Number(date.slice(8))+'일')+'의 운세',date+' ('+week+') · 이날의 일주와 내 원국의 관계')+
+ '<div class="daynav">'+button('‹ 전날','day-prev')+'<input type="date" id="today-date" aria-label="날짜 고르기" min="'+CalendarEngine.firstDate+'" max="'+CalendarEngine.lastDate+'" value="'+date+'">'+button('다음 날 ›','day-next')+(date!==today?button('오늘','day-today'):'')+'</div>'+
+ (today>CalendarEngine.lastDate?'<p class="notice">자료가 2027년 12월 31일까지라 그 이후 날짜는 볼 수 없어요.</p>':'')+
+ '<article class="sheet reading"><div class="sectionLabel">일진 '+r.name+' · 월주 '+pillarText(r.month)+' · 년주 '+pillarText(r.year)+'</div><h2>'+r.name+'일 · '+r.kin+'('+esc(r.title)+')</h2><p>'+esc(r.text)+'</p><h3>일과 대인관계</h3><p><b>일</b> · '+esc(r.work)+'</p><p><b>대인관계</b> · '+esc(r.people)+'</p>'+linksHtml(r.links,'이날의 일진과 원국 사이에 해당하는 합·충·신살이 없어요.')+'</article><p class="muted">일진은 하루 단위의 가벼운 참고예요. 대운·연운·월운이 더 큰 바탕이 됩니다.</p>'}
+function matchPage(){
+ const others=loadProfiles().list.filter(p=>p.id!==state.profile?.id);
+ const head=heading('궁합',displayName(state.profile)+'의 궁합','저장한 사람 가운데 한 명을 골라 두 원국을 비교해요.');
+ if(!others.length)return head+'<article class="panel"><h2>비교할 사람이 없어요</h2><p>궁합을 보려면 상대의 출생 정보를 \'이 기기에 저장\'을 켜고 입력해 주세요. 저장한 뒤 이 탭에서 고를 수 있어요.</p><p>'+button('+ 상대 출생 정보 입력','new','btn primary')+'</p></article>';
+ const partner=others.find(p=>p.id===state.partnerId)||others[0];
+ let body='';
+ try{const other=CalendarEngine.calculate(partner.birth),r=Luck.compatibility(state.chart,other,displayName(state.profile),displayName(partner));
+  body='<article class="sheet"><div class="sectionLabel">두 사람의 만세력</div><div class="matchgrid">'+[[state.profile,state.chart],[partner,other]].map(([p,c])=>'<div><b>'+esc(displayName(p))+'</b><div class="minipillars">'+['hour','day','month','year'].map(k=>'<span><small>'+names[k]+'</small>'+(c.pillars[k]?pillarText(c.pillars[k]):'—')+'</span>').join('')+'</div></div>').join('')+'</div><p class="storyline">'+esc(r.summary)+'</p></article>'+
+  r.items.map(i=>'<article class="panel reading"><div class="sectionLabel">'+esc(i.tone)+' · '+esc(i.basis)+'</div><h2>'+esc(i.title)+'</h2><p>'+esc(i.text)+'</p></article>').join('')+'<p class="muted">궁합은 일간·일지·년지와 오행 분포만 비교한 규칙 기반 풀이예요. 관계의 결과를 정하지 않아요.</p>'}
+ catch(err){body='<p class="error">'+esc(displayName(partner))+'의 출생 정보를 계산하지 못했어요: '+esc(err.message)+'</p>'}
+ return head+'<label>비교할 사람<select id="partner">'+others.map(p=>'<option value="'+p.id+'" '+(p===partner?'selected':'')+'>'+esc(displayName(p))+' · '+esc(p.birth.date)+'</option>').join('')+'</select></label>'+body}
 function features(){const f=state.model.features,scopes=[...new Set(f.map(v=>v.scope))];return heading('합·충과 신살','내 사주의 특징','각 항목을 열어 글자와 판정 기준을 확인하세요.')+'<label>확인할 시기<select class="scope" id="scope">'+scopes.map(s=>'<option '+(s===state.scope?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label>'+f.map((v,i)=>v.scope!==state.scope?'':'<details class="feature"><summary>'+esc(v.name)+' · '+esc(v.status)+(v.period?' · '+esc(v.period):'')+'</summary><dl>'+[['쉬운 뜻',v.meaning],['해당 기둥과 글자',v.basis],['채택한 판정 기준',v.rule],['내 사주에서 읽는 방법',v.reading]].map(([k,t])=>'<dt>'+k+'</dt><dd>'+esc(t)+'</dd>').join('')+'</dl>'+evidence(v.evidence)+qa({type:'feature',index:i})+'</details>').join('')}
+
+/* ---------- 결과 카드 이미지 ---------- */
+function drawCard(){
+ const W=1080,H=1350,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+ const serif='Batang, "바탕", "Songti SC", Georgia, serif',sans='"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif';
+ const c=state.chart,m=state.model,p=state.profile,counts=m.features[0].counts;
+ g.fillStyle='#f8f9f5';g.fillRect(0,0,W,H);g.strokeStyle='#cdd6cb';g.lineWidth=3;g.strokeRect(36,36,W-72,H-72);
+ g.fillStyle='#39644b';g.font='bold 30px '+sans;g.fillText('四柱命理 · 사주해설',80,110);
+ g.fillStyle='#192e28';g.font='bold 64px '+serif;g.fillText(displayName(p)+'의 사주',80,200);
+ g.fillStyle='#51635a';g.font='30px '+sans;const fixes=[c.adjustments.some(a=>a.startsWith('서머타임'))&&'서머타임 보정',c.options?.offset30&&c.adjustments.some(a=>a.includes('30분'))&&'30분 보정',c.options?.zasi==='jeong'&&'정자시'].filter(Boolean);
+ g.fillText(c.solarDate+' 양력 · '+(p?.birth?.time||'시간 미상')+(fixes.length?' ('+fixes.join(', ')+')':''),80,250);
+ const keys=['hour','day','month','year'],bw=210,gap=20,x0=(W-(bw*4+gap*3))/2,colors=[['#d1e6ca','#27482f'],['#efdbd1','#703b32'],['#eee1bc','#624b1e'],['#e2e3de','#454b48'],['#d0e1e7','#2c5060']];
+ keys.forEach((k,i)=>{const x=x0+i*(bw+gap);g.fillStyle='#51635a';g.font='bold 28px '+sans;g.textAlign='center';g.fillText(names[k],x+bw/2,320);
+  ['stem','branch'].forEach((part,j)=>{const y=340+j*190,meta=Rules.meta(c,k,part);
+   if(!meta){g.fillStyle='#ffffff';g.fillRect(x,y,bw,175);g.fillStyle='#8a978f';g.font='28px '+sans;g.fillText(k==='hour'?'시간 미상':'미확정',x+bw/2,y+100);return}
+   const e=elementKo.indexOf(meta.element);g.fillStyle=colors[e][0];g.fillRect(x,y,bw,175);if(k==='day'&&part==='stem'){g.strokeStyle='#527c51';g.lineWidth=6;g.strokeRect(x+3,y+3,bw-6,169)}
+   g.fillStyle=colors[e][1];g.font='96px '+serif;g.fillText(meta.han,x+bw/2,y+110);g.font='26px '+sans;g.fillText(meta.ko+' · '+meta.element,x+bw/2,y+155)})});
+ g.textAlign='left';g.fillStyle='#192e28';g.font='bold 34px '+serif;g.fillText('오행 분포',80,780);
+ const max=Math.max(4,...counts);counts.forEach((n,i)=>{const y=810+i*58;g.fillStyle=colors[i][1];g.font='bold 30px '+serif;g.fillText(elementHan[i]+' '+elementKo[i],80,y+32);g.fillStyle='#e7ece4';g.fillRect(230,y+8,640,30);g.fillStyle=colors[i][1];g.globalAlpha=.75;g.fillRect(230,y+8,640*n/max,30);g.globalAlpha=1;g.fillStyle='#192e28';g.font='bold 30px '+sans;g.fillText(String(n),900,y+33)});
+ const d=Luck.daewoon(c,p?.gender),lines=['2027 정미년 연운 · '+Rules.kin(c,CalendarEngine.year2027).name+'('+Story.notes[Rules.kin(c,CalendarEngine.year2027).name].title+')'];
+ if(d.status==='확인'&&d.current2027)lines.push('2027년의 대운 · '+d.current2027.name+' ('+d.current2027.age+'~'+d.current2027.endAge+'세, '+d.current2027.kin+')');
+ g.font='32px '+sans;g.fillStyle='#192e28';lines.forEach((t,i)=>g.fillText(t,80,1150+i*52));
+ g.fillStyle='#51635a';g.font='24px '+sans;g.fillText('일간(굵은 테두리)을 기준으로 읽는 만세력 · 규칙 기반 풀이',80,1270);
+ return cv;
+}
+function saveCard(){
+ const cv=drawCard(),name='사주카드-'+displayName(state.profile).replace(/[\\/:*?"<>|\s]+/g,'_')+'.png';
+ cv.toBlob(async blob=>{
+  if(!blob)return;const file=new File([blob],name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&/Mobi|Android|iPhone/.test(navigator.userAgent)){try{await navigator.share({files:[file],title:'내 사주 카드'});return}catch{}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ },'image/png');
+}
+
+/* ---------- 화면 전환 ---------- */
 function render(page,top=true){
  state.page=page;state.contexts=[];
- if(page==='home')app.innerHTML=home();else if(page==='form')app.innerHTML=form();else{
+ if(page==='home')app.innerHTML=home();else if(page==='form'){app.innerHTML=form();const f=document.querySelector('#birth');setCalendar(f,f.calendar.value==='lunar')}else{
  const tab=page.startsWith('ep-')?'months':page;
- app.innerHTML='<section class="page wide"><div class="section-top"><span class="muted">'+esc(state.chart.solarDate)+' · 양력</span>'+button('출생 정보 수정','form')+'</div><nav class="tabs" aria-label="결과 메뉴">'+Object.entries(tabs).map(([k,t])=>'<button data-go="'+k+'" '+(tab===k?'aria-current="page"':'')+'>'+t+'</button>').join('')+'</nav>'+(page==='natal'?natal():page==='season'?season():page==='months'?monthList():page==='features'?features():episode(Number(page.slice(3))))+'</section>'
+ const views={natal,daewoon:daewoonPage,season,months:monthList,today:todayPage,match:matchPage,features};
+ app.innerHTML='<section class="page wide"><div class="section-top"><span class="muted"><b>'+esc(displayName(state.profile))+'</b> · '+esc(state.chart.solarDate)+' · 양력</span><span class="toolrow">'+(loadProfiles().list.length>1?button('사람 바꾸기','home'):'')+button('출생 정보 수정','form')+'</span></div><nav class="tabs" aria-label="결과 메뉴">'+Object.entries(tabs).map(([k,t])=>'<button data-go="'+k+'" '+(tab===k?'aria-current="page"':'')+'>'+t+'</button>').join('')+'</nav>'+(views[page]?views[page]():episode(Number(page.slice(3))))+'</section>';
+ document.querySelector('.tabs [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});
  } if(top)window.scrollTo(0,0)
 }
 function navigate(page){if(location.hash==='#'+page)render(page);else location.hash=page}
-function route(){let p=location.hash.slice(1)||'home';if(!['home','form',...Object.keys(tabs)].includes(p)&&!/^ep-([1-9]|1[0-2])$/.test(p))p='home';if(!state.model&&!['home','form'].includes(p)){state.target=p;p='form'}render(p)}
+function compute(profile){const chart=CalendarEngine.calculate(profile.birth),model=Story.build(chart,CalendarEngine.months2027());Object.assign(state,{profile,chart,model,scope:'원국',partnerId:null})}
+function route(){
+ let p=location.hash.slice(1)||'home';
+ if(!['home','form',...Object.keys(tabs)].includes(p)&&!/^ep-([1-9]|1[0-2])$/.test(p))p='home';
+ // 새로고침해도 마지막으로 본 저장 정보가 있으면 결과를 다시 계산해 보여 줍니다.
+ if(!state.model&&!['home','form'].includes(p)){const last=findProfile(loadProfiles().last);if(last){try{compute(last)}catch{}}}
+ if(!state.model&&!['home','form'].includes(p)){state.target=p;p='form'}
+ render(p)
+}
 window.addEventListener('hashchange',route);
 document.addEventListener('change',e=>{
  const f=document.querySelector('#birth');
- if(f&&e.target.name==='calendar'){const lunar=f.calendar.value==='lunar';document.querySelector('#leap-box').hidden=!lunar;f.date.type=lunar?'text':'date'}
+ if(f&&e.target.name==='calendar')setCalendar(f,f.calendar.value==='lunar');
+ if(f&&['ly','lm','leap'].includes(e.target.name))syncLunar(f);
  if(f&&e.target.name==='unknown'){f.time.disabled=f.unknown.checked;f.time.required=!f.unknown.checked}
+ if(f&&['date','time','unknown','dst'].includes(e.target.name))dstHint(f);
  if(e.target.id==='scope'){state.scope=e.target.value;render('features',false)}
+ if(e.target.id==='today-date'&&e.target.value){state.todayDate=clampDate(e.target.value);render('today',false)}
+ if(e.target.id==='partner'){state.partnerId=e.target.value;render('match',false)}
 });
+document.addEventListener('input',e=>{const f=document.querySelector('#birth');if(f&&e.target.name==='time')dstHint(f)});
 function answer(el,id,q){const box=el.closest('.qa').querySelector('.reply');box.innerHTML='<p class="answer"><b>'+esc(q)+'</b><br>'+esc(Story.ask(state.model,state.contexts[id],q))+'</p>'}
+function openProfile(id){const p=findProfile(id);if(!p)return;try{compute(p);const v=loadProfiles();v.last=id;saveProfiles(v);navigate(state.target&&state.target!=='form'?state.target:'natal')}catch(err){state.formFor=p;navigate('form')}}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.q!==undefined){answer(b,+b.dataset.q,b.textContent);return}
-
  const g=b.dataset.go;if(!g)return;
  if(g==='guide'){openGuide();return}
- if(g==='forget'){const ok=erase();if(ok){document.querySelector('#birth').save.checked=false;document.querySelector('#saved-tools').textContent='이 기기에 저장한 정보를 삭제했습니다.'}return}
+ if(g==='card'){saveCard();return}
+ if(g==='forget'){const id=document.querySelector('#birth').pid.value;if(id&&confirm('이 사람의 저장한 정보를 삭제할까요?')){removeProfile(id);if(state.profile?.id===id)Object.assign(state,{profile:null,chart:null,model:null});state.formFor=null;navigate('home')}return}
+ if(g==='new'){state.formFor=null;state.target='natal';if(location.hash==='#form')render('form');else navigate('form');return}
+ if(g.startsWith('open-')){state.target='natal';openProfile(g.slice(5));return}
+ if(g.startsWith('dw-')){const d=Luck.daewoon(state.chart,state.profile?.gender),x=d.list[Number(g.slice(3))-1],n=Story.notes[x.kin];popup('<div class="micro">'+x.order+'번째 대운 · '+x.age+'~'+x.endAge+'세 ('+x.fromYear+'~'+x.toYear+')</div><h2>'+x.name+' 대운 · '+x.kin+'</h2><p>천간 '+hanStem[x.pillar.stem]+'은 일간에 대해 '+x.kin+'('+esc(n.title)+'), 지지 '+hanBranch[x.pillar.branch]+'의 본기는 '+x.rootKin+'('+esc(x.rootTitle)+')이에요.</p><p>'+esc(n.work)+'</p><p>'+esc(n.people)+'</p>'+linksHtml(x.links,'이 대운과 원국 사이에 해당하는 합·충·신살이 없어요.'));return}
+ if(g==='day-prev'||g==='day-next'){state.todayDate=clampDate(shiftDate(clampDate(state.todayDate||localToday()),g==='day-prev'?-1:1));render('today',false);return}
+ if(g==='day-today'){state.todayDate=null;render('today',false);return}
  if(g.startsWith('letter-')){const [,p,part]=g.split('-'),m=Rules.meta(state.chart,p,part),d=Rules.describe(state.chart,p,part);popup('<div class="micro">만세력 글자 해설</div><h2>'+names[p]+' '+(part==='stem'?'천간':'지지')+' · '+esc(m.han)+' '+esc(m.ko)+'</h2><span class="term">'+esc(m.element)+'</span><p>'+esc(d.meaning)+'</p><h3>내 풀이에 쓰인 이유</h3><p>'+esc(d.reason)+'</p>');return}
- if(g==='start'||g.startsWith('program-')){state.target=g==='start'?'natal':g.slice(8);navigate(state.model?state.target:'form');return}
- if(g==='form')state.target='natal';navigate(g)
+ if(g==='start'||g.startsWith('program-')){state.target=g==='start'?'natal':g.slice(8);if(state.model){navigate(state.target);return}const last=findProfile(loadProfiles().last);if(last&&g!=='start'){openProfile(last.id);return}state.formFor=undefined;navigate('form');return}
+ if(g==='form'){state.formFor=state.profile;state.target=state.page&&state.page!=='form'&&state.page!=='home'?state.page:'natal'}
+ if(g==='home')state.formFor=undefined;
+ navigate(g)
 });
 document.addEventListener('submit',e=>{
  e.preventDefault();const f=e.target;
  if(f.dataset.ask!==undefined){const input=f.querySelector('input');if(input.value.trim())answer(f,+f.dataset.ask,input.value.trim());return}
  if(f.id!=='birth')return;
- const b={date:f.date.value.trim(),calendar:f.calendar.value,leap:f.calendar.value==='lunar'&&f.leap.checked,time:f.unknown.checked?null:f.time.value};
- try{const chart=CalendarEngine.calculate(b),model=Story.build(chart,CalendarEngine.months2027());Object.assign(state,{birth:b,chart,model,scope:'원국'});if(f.save.checked){try{localStorage.setItem(savedKey,JSON.stringify(b))}catch{popup('<h2>기기 저장을 사용할 수 없어요</h2><p>이번 사주풀이 결과는 계속 볼 수 있습니다.</p>')}}else erase();navigate(state.target)}
+ const lunar=f.calendar.value==='lunar',pad=v=>String(v).padStart(2,'0');
+ const date=lunar?f.ly.value+'-'+pad(f.lm.value)+'-'+pad(f.ld.value):f.date.value.trim();
+ const birth={date,calendar:f.calendar.value,leap:lunar&&f.leap.checked,time:f.unknown.checked?null:f.time.value,zasi:f.zasi.value||'ya',offset30:f.offset30.checked,dst:f.dst.checked};
+ const profile={id:f.pid.value||newId(),name:f.pname.value.trim(),gender:f.gender.value,birth};
+ try{compute(profile);
+  if(f.save.checked){if(!upsertProfile(profile))popup('<h2>기기 저장을 사용할 수 없어요</h2><p>이번 사주풀이 결과는 계속 볼 수 있습니다.</p>')}
+  else if(f.pid.value)removeProfile(f.pid.value);
+  state.formFor=undefined;navigate(state.target&&state.target!=='form'?state.target:'natal')}
  catch(err){document.querySelector('#form-error').textContent=err.message||'입력한 날짜와 시각을 확인해 주세요.'}
 });
 route();
+// 설치형 앱: 서비스 워커는 http(s)에서만 등록합니다.
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
