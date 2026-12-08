@@ -116,7 +116,57 @@ function elementBars(counts){
 function adjustNotes(c){return (c.adjustments||[]).map(a=>'<p class="notice">'+esc(a)+'</p>').join('')}
 
 /* ---------- 탭별 화면 ---------- */
-function natal(){const m=state.model,c=state.chart,counts=m.features[0].counts;return heading('원국 해석',m.title,m.intro)+'<article class="sheet"><div class="section-top"><h2>내 만세력</h2>'+button(icon('download')+' 결과 카드 저장','card','tiny cardbtn')+'</div>'+grid()+'<p class="paperhint">일간은 나를 나타내는 글자입니다. 글자를 눌러 뜻을 확인하세요.</p>'+adjustNotes(c)+(c.note?'<p>'+esc(c.note)+'</p>':'')+(c.alternatives||[]).map(v=>'<p>'+esc(v.label)+' · '+['year','month'].map(p=>names[p]+' '+pillarText(v[p])).join(' / ')+'</p>').join('')+'</article><article class="panel"><h2>오행 분포</h2>'+elementBars(counts)+'<p class="muted">겉으로 드러난 천간과 지지 본기를 한 글자씩 센 개수예요. 지장간과 계절 가중치는 넣지 않았어요.</p></article>'+m.sections.map(v=>'<article class="panel reading"><h2>'+esc(v.title)+'</h2><p>'+esc(v.text)+'</p></article>').join('')+evidence(m.evidence)+qa({type:'natal'})}
+/* 내 사주: 파스텔 스티커 잡지형 (시안 B) */
+const mzSweeps=['#f6d56a','#b7d3f6','#f8c3b3','#bfe8df','#e4e0fb'];
+const mzOrder=['hour','day','month','year'];
+function natal(){
+ const m=state.model,c=state.chart,P=c.pillars,A=Art,R=Rules,counts=m.features[0].counts,total=counts.reduce((a,b)=>a+b,0);
+ const dayEl=R.element(P.day.stem,'stem'),most=counts.indexOf(Math.max(...counts)),missing=counts.map((n,i)=>n?null:i).filter(i=>i!==null);
+ const sec=t=>m.sections.find(s=>s.title.startsWith(t)),s0=sec('일간으로'),s1=sec('일지에'),s2=sec('월지와'),s3=sec('오행의'),s4=sec('월령과');
+ const dayKin=s1?s1.title.split('· ')[1]:'',workKin=s4?s4.title.split('· ')[1]:'';
+ const hl=t=>'<span class="hl">'+t+'</span>';
+ const q=(n,title,sub,body)=>'<section class="q"><h2><span class="qno">'+n+'</span><span class="txt"><span class="sweep">'+A.brush(mzSweeps[(n-1)%5],.85)+'</span>'+title+'</span></h2><p class="sub">'+sub+'</p>'+body+'</section>';
+ const card=html=>'<div class="mzcard">'+html+'</div>';
+ const talk=(e,text,right=false,mood='smile')=>'<div class="talk'+(right?' right':'')+'">'+A.actor(e,64,mood)+'<div class="bubble">'+text+'</div></div>';
+ // 표지
+ const hero='<div class="mz-hero">'+A.deco(A.blob('#b7d3f6'),'left:-50px;top:-36px;width:190px;height:110px;opacity:.7;transform:rotate(-8deg)')+A.deco(A.blob('#7b6fd6'),'right:-70px;top:4px;width:170px;height:120px;opacity:.85;transform:rotate(12deg)')+A.deco(A.blob('#f6d56a'),'right:-40px;bottom:-34px;width:210px;height:90px;opacity:.9')+A.deco(A.zig('#f2937a'),'left:12px;top:6px;width:84px;height:28px')+A.deco(A.zig('#f2937a'),'left:26px;top:30px;width:64px;height:22px')+A.deco(A.dots('#f6c84a'),'right:22px;bottom:96px;width:46px;height:40px')+A.deco(A.star('#6fc6b7'),'right:120px;top:26px;width:26px;height:26px')+
+  '<div class="in"><span class="badge">'+esc(displayName(state.profile))+'의 사주 풀이</span><h1 class="title">내 사주,<br><span class="brushword">'+A.brush('#f6d56a',.95)+'술술</span> 풀이</h1><p class="lead">'+esc(R.pillarName(P.day))+' 일주 · 태어난 날의 글자 하나가 나를 나타내요. 그 글자를 중심으로 여덟 글자가 어떤 사이인지 하나씩 읽어 봐요.</p><div class="cast">'+[0,1,2,3,4].map(i=>A.actor(i,66,i===dayEl?'wow':'smile')).join('')+'<div class="hello">나는 '+hl(A.NICK[dayEl])+'! 오늘의 주인공이야</div></div></div></div>';
+ // 만세력 도해
+ const above={day:['purple','이게 바로 나!'],year:['mint','뿌리·집안']},below={month:['coral','태어난 계절'],hour:['yellow','앞날·계획']};
+ const callout=(k,down)=>{const x=(down?below:above)[k];return '<div class="callout'+(x&&P[k]?' c-'+x[0]:'')+(down?' down':'')+'">'+(x&&P[k]?'<b>'+x[1]+'</b>':'')+'</div>'};
+ const glyph=(k,part)=>{const g=R.meta(c,k,part);return button('<b>'+esc(g.han)+'</b><span>'+esc(g.ko)+' · '+esc(g.element)+'</span>','letter-'+k+'-'+part,'glyph e'+elementKo.indexOf(g.element)+(k==='day'&&part==='stem'?' me':''))};
+ const diagram=card('<div class="diagram"><h2><span class="qno" style="background:var(--mz-coral)">✦</span>내 '+hl('만세력')+'</h2><p class="sub">네 기둥 · 여덟 글자</p><div class="chart">'+
+  mzOrder.map(k=>callout(k,false)).join('')+
+  mzOrder.map(k=>'<div class="col"><small>'+names[k]+'</small>'+(P[k]?glyph(k,'stem')+glyph(k,'branch'):'<div class="glyph none"><b>?</b><span>'+(k==='hour'?'시간 미상':'경계 미확정')+'</span></div>')+'</div>').join('')+
+  mzOrder.map(k=>callout(k,true)).join('')+
+  '</div><p class="hint">보라 테두리 글자가 일간이에요. 글자를 누르면 뜻이 열려요.</p>'+adjustNotes(c)+(c.note?'<p class="notice">'+esc(c.note)+'</p>':'')+(c.alternatives||[]).map(v=>'<p class="hint">'+esc(v.label)+' · '+['year','month'].map(p=>names[p]+' '+pillarText(v[p])).join(' / ')+'</p>').join('')+'</div>');
+ // 오행 띠그래프 + 캐릭터
+ const BAND=['#8fd07a','#f2937a','#f2c46b','#cfd5e2','#8ec5f2'],pct=counts.map(n=>total?Math.round(n/total*100):0);
+ const band='<div class="band" role="img" aria-label="오행 비율 '+counts.map((n,i)=>elementKo[i]+' '+pct[i]+'%').join(', ')+'">'+counts.map((n,i)=>n?'<span style="flex:'+n+';background:'+BAND[i]+'">'+(pct[i]>=15?pct[i]+'%':'')+'</span>':'').join('')+'</div>';
+ const tags='<div class="tags">'+counts.map((n,i)=>'<div class="tag'+(n?'':' none')+'"><b>'+n+'개</b>'+A.actor(i,n?30+Math.min(n,4)*8:34,n?(i===most?'wow':'smile'):'sleep')+'<small>'+elementHan[i]+' '+elementKo[i]+'</small></div>').join('')+'</div>';
+ // 천간 십신 카드: 누르면 풀이가 열림
+ const rels=['year','month','hour'].filter(k=>P[k]&&sec(names[k]+' 천간')).map(k=>{const kin=R.kin(c,P[k]).name;return button('<small>'+names[k]+' 천간</small><b>'+R.stems[P[k].stem]+'</b><span class="kin">'+kin+'</span><small>'+esc(Story.notes[kin].title)+'</small>','kin-'+k,'relcard')}).join('');
+ const dayStem=R.stems[P.day.stem]+'('+R.stemNames[P.day.stem]+')',dayElKo=elementKo[dayEl];
+ return '<div class="mz">'+hero+'<div class="mz-tools">'+button(icon('download')+' 결과 카드 저장','card','tiny cardbtn')+'</div>'+diagram+
+  (s0?q(1,'타고난 '+hl('나'),'일간 '+dayStem+' · '+dayElKo+' 기운',card('<p><span class="pull">'+dayStem+' — '+esc(R.images[P.day.stem])+'</span></p><p style="margin-top:10px">'+esc(s0.text)+'</p>')+talk(dayEl,'내가 바로 '+R.stems[P.day.stem]+'의 '+hl(dayElKo)+(A.hasFinal(dayElKo)?'이야':'야')+'. 다른 글자는 모두 나를 기준으로 읽어!',false,'wow')):'')+
+  q(2,hl('오행')+' 분포','확정된 '+total+'글자 기준 · '+A.josa(elementKo[most],'이','가')+' 가장 많아요',card(band+tags+(s3?'<p style="margin-top:12px">'+esc(s3.text)+'</p>':''))+(missing.length?talk(missing[0],'나('+elementKo[missing[0]]+')는 겉글자엔 없지만, 지지 속 숨은 글자에는 있을 수 있어. 없다고 나쁜 건 아니야!',true,'sleep'):''))+
+  '<div class="fact">'+A.blob('#bfe8df')+'<h3>사주 상식 · 60갑자</h3><p>천간 10개와 지지 12개가 짝을 지으면 60가지! 그래서 같은 일주는 60일마다 돌아와요.</p></div>'+
+  '<div class="qgrid">'+
+  (s1?q(3,'가까운 '+hl('관계'),'일지 '+R.branches[P.day.branch]+' · '+esc(dayKin),card('<p>'+esc(s1.text)+'</p>')):'')+
+  (s2?q(4,'태어난 '+hl('계절'),'월지 '+(P.month?R.branches[P.month.branch]:'미확정')+(workKin?' · '+esc(workKin):''),card('<p>'+esc(s2.text)+'</p>'+(s4?'<p>'+esc(s4.text)+'</p>':''))):'')+
+  '</div>'+
+  (rels?q(5,'글자들의 '+hl('십신'),'년·월·시 천간과 나의 관계','<div class="rel">'+rels+'</div>'+talk(1,hl('십신')+'은 일간과 다른 글자의 관계 이름이야. 카드를 누르면 자세한 풀이가 열려!',true)):'')+
+  quizHtml()+
+  '<div class="more">'+button('대운 보러 가기 →','daewoon','')+button('2027년은 어떤 해?','season','')+button('오늘 운세','today','')+'</div></div>'+
+  evidence(m.evidence)+qa({type:'natal'})}
+/* 퀴즈: 내 만세력 글자 하나의 오행 맞히기 (일간 제외) */
+function quizPick(){const c=state.chart,pool=mzOrder.flatMap(k=>c.pillars[k]?[[k,'stem'],[k,'branch']]:[]).filter(([k,p])=>!(k==='day'&&p==='stem'));if(!pool.length)return null;const [k,p]=pool[Math.floor(Math.random()*pool.length)],g=Rules.meta(c,k,p);return {k,p,g,e:elementKo.indexOf(g.element)}}
+function quizHtml(){state.quiz=quizPick();if(!state.quiz)return '';const A=Art;return '<section class="quiz">'+A.deco(A.zig('#7b6fd6'),'right:14px;top:16px;width:70px;height:24px;opacity:.45')+A.deco(A.dots('#ffffff'),'right:20px;bottom:14px;width:46px;height:40px;opacity:.8')+'<h2>잠깐 <span class="hl">퀴즈</span>!</h2><div class="ask"><b id="qz-glyph">'+esc(state.quiz.g.han)+'</b><p>이 글자는 다섯 오행 가운데 무엇일까요?<br><small>내 만세력에 있는 글자예요.</small></p></div><div class="choices">'+[0,1,2,3,4].map(i=>'<button type="button" data-quiz="'+i+'">'+A.actor(i,40)+elementKo[i]+'</button>').join('')+'</div><p class="result" id="qz-result" aria-live="polite"></p></section>'}
+function quizAnswer(b){
+ const x=state.quiz,out=document.querySelector('#qz-result');if(!x||!out)return;
+ if(+b.dataset.quiz===x.e){b.className='right';out.textContent='정답! '+x.g.han+'('+x.g.ko+')'+(Art.hasFinal(x.g.ko)?'은 ':'는 ')+x.g.element+(Art.hasFinal(x.g.element)?'이에요. ':'예요. ')+names[x.k]+' '+(x.p==='stem'?'천간':'지지')+'에 있어요. 잠시 뒤 다음 문제!';
+  setTimeout(()=>{if(!document.querySelector('#qz-glyph'))return;state.quiz=quizPick();document.querySelector('#qz-glyph').textContent=state.quiz.g.han;out.textContent='';document.querySelectorAll('[data-quiz]').forEach(v=>v.className='')},2000)}
+ else{b.className='wrong';out.textContent='아쉬워요, 다시 골라 보세요.'}}
 function daewoonPage(){
  const d=Luck.daewoon(state.chart,state.profile?.gender);
  if(d.status!=='확인')return heading('대운','10년 단위 대운')+'<article class="panel"><h2>대운을 계산하려면</h2><p>'+esc(d.reason)+'</p>'+(d.status==='성별 필요'?'<p>'+button('출생 정보에서 성별 선택','form','btn primary')+'</p>':'')+'</article>';
@@ -225,6 +275,7 @@ function openProfile(id){const p=findProfile(id);if(!p)return;try{compute(p);con
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.q!==undefined){answer(b,+b.dataset.q,b.textContent);return}
+ if(b.dataset.quiz!==undefined){quizAnswer(b);return}
  const g=b.dataset.go;if(!g)return;
  if(g==='guide'){openGuide();return}
  if(g==='card'){saveCard();return}
@@ -234,6 +285,7 @@ document.addEventListener('click',e=>{
  if(g.startsWith('dw-')){const d=Luck.daewoon(state.chart,state.profile?.gender),x=d.list[Number(g.slice(3))-1],n=Story.notes[x.kin];popup('<div class="micro">'+x.order+'번째 대운 · '+x.age+'~'+x.endAge+'세 ('+x.fromYear+'~'+x.toYear+')</div><h2>'+x.name+' 대운 · '+x.kin+'</h2><p>천간 '+hanStem[x.pillar.stem]+'은 일간에 대해 '+x.kin+'('+esc(n.title)+'), 지지 '+hanBranch[x.pillar.branch]+'의 본기는 '+x.rootKin+'('+esc(x.rootTitle)+')이에요.</p><p>'+esc(n.work)+'</p><p>'+esc(n.people)+'</p>'+linksHtml(x.links,'이 대운과 원국 사이에 해당하는 합·충·신살이 없어요.'));return}
  if(g==='day-prev'||g==='day-next'){state.todayDate=clampDate(shiftDate(clampDate(state.todayDate||localToday()),g==='day-prev'?-1:1));render('today',false);return}
  if(g==='day-today'){state.todayDate=null;render('today',false);return}
+ if(g.startsWith('kin-')){const k=g.slice(4),s=state.model.sections.find(v=>v.title.startsWith(names[k]+' 천간'));if(s){const kin=Rules.kin(state.chart,state.chart.pillars[k]).name;popup('<div class="micro">'+names[k]+' 천간 '+hanStem[state.chart.pillars[k].stem]+'</div><h2>'+esc(kin)+' · '+esc(Story.notes[kin].title)+'</h2><p>'+esc(s.text)+'</p><p>'+esc(Story.notes[kin].people)+'</p>')}return}
  if(g.startsWith('letter-')){const [,p,part]=g.split('-'),m=Rules.meta(state.chart,p,part),d=Rules.describe(state.chart,p,part);popup('<div class="micro">만세력 글자 해설</div><h2>'+names[p]+' '+(part==='stem'?'천간':'지지')+' · '+esc(m.han)+' '+esc(m.ko)+'</h2><span class="term">'+esc(m.element)+'</span><p>'+esc(d.meaning)+'</p><h3>내 풀이에 쓰인 이유</h3><p>'+esc(d.reason)+'</p>');return}
  if(g==='start'||g.startsWith('program-')){state.target=g==='start'?'natal':g.slice(8);if(state.model){navigate(state.target);return}const last=findProfile(loadProfiles().last);if(last&&g!=='start'){openProfile(last.id);return}state.formFor=undefined;navigate('form');return}
  if(g==='form'){state.formFor=state.profile;state.target=state.page&&state.page!=='form'&&state.page!=='home'?state.page:'natal'}
