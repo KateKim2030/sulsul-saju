@@ -247,3 +247,6 @@ dialog::backdrop{background:#24212f66}
 @media(min-width:700px){.mz{padding-inline:0}.mz-hero{margin-inline:0;padding-inline:0}}
 @media(max-width:700px){.el small{font-size:.66rem;padding:0 5px}.el .actor{width:44px!important;height:44px!important}}
 .crumb{display:block}
+.mz .quiz .ask b{flex-direction:column;line-height:1}.mz .quiz .ask b small{font:700 .8rem "Noto Sans KR",sans-serif;color:var(--mz-muted);margin-top:2px}.mz .quiz .ask b{display:flex;align-items:center;justify-content:center}
+.dwcard b small,.minipillars span small+small,.mz .relcard b+small{display:block;font:700 .78rem var(--sans);color:var(--muted)}
+.dwcard b small{margin-top:-2px}
