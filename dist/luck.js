@@ -26,9 +26,9 @@
    * 날수를 3으로 나눠 대운수를 구합니다(3일 = 1년, 1일 = 4개월).
    */
   function daewoon(chart, gender, count = 10) {
-    if (gender !== "male" && gender !== "female") return {status: "성별 필요", reason: "대운의 방향(순행·역행)은 성별과 연간의 음양으로 정해요. 출생 정보에서 성별을 선택해 주세요."};
+    if (gender !== "male" && gender !== "female") return {status: "성별 필요", reason: "대운이 앞으로 흐를지(순행) 거꾸로 흐를지(역행)는 성별과 태어난 해의 성질(음양)로 정해요. 출생 정보에서 성별을 골라 주세요."};
     const {year, month} = chart.pillars;
-    if (!year || !month) return {status: "보류", reason: "절입일에 출생 시각을 몰라 월주가 확정되지 않았어요. 대운은 월주에서 출발하므로 계산을 보류했어요."};
+    if (!year || !month) return {status: "보류", reason: "절기가 바뀌는 날에 태어났는데 태어난 시간을 몰라서, 태어난 달의 글자(월주)를 정하지 못했어요. 대운은 월주에서 출발하기 때문에 계산을 미뤘어요."};
     const yang = year.stem % 2 === 0;
     const forward = (yang && gender === "male") || (!yang && gender === "female");
     const birth = chart.standard || chart.solarDate + "T12:00";
@@ -51,8 +51,8 @@
     const months = Math.round((exactYears - Math.floor(exactYears)) * 12);
     return {status: "확인", forward, startAge, exact: Math.floor(exactYears) + "년 " + months + "개월", days: Math.round(days * 10) / 10,
       target, estimated: around.estimated, timeUnknown: !chart.standard, list, current2027: currentOf(2027), currentOf,
-      rule: (yang ? "양" : "음") + "년(" + R.stems[year.stem] + ") " + (gender === "male" ? "남성" : "여성") + "이므로 " + (forward ? "순행" : "역행") + "합니다. " +
-        "출생에서 " + (forward ? "다음" : "이전") + " 절입(" + target.replace("T", " ") + (around.estimated ? ", 추정" : "") + ")까지 " + (Math.round(days * 10) / 10) + "일이고, 3일을 1년으로 환산해 대운수 " + startAge + "입니다."};
+      rule: "태어난 해의 위 글자 " + R.josa(R.stemHk(year.stem), "은", "는") + " " + (yang ? "양" : "음") + "이고 " + (gender === "male" ? "남성" : "여성") + "이라서, 대운이 " + (forward ? "앞으로 흘러요(순행)" : "거꾸로 흘러요(역행)") + ". " +
+        "태어난 때부터 " + (forward ? "다음" : "바로 앞") + " 절기(" + target.replace("T", " ") + (around.estimated ? ", 추정" : "") + ")까지 " + (Math.round(days * 10) / 10) + "일이에요. 3일을 1년으로 바꿔 계산하면 첫 대운은 " + startAge + "살 무렵에 시작해요(대운수 " + startAge + ")."};
   }
 
   // 특정 날짜의 일진(그날의 일주)과 원국의 관계
@@ -61,15 +61,15 @@
     const day = info.pillars.day, d = describePillar(chart, day), n = notes()[d.kin];
     const links = linkNames(chart, day, "일진", date + " 일진");
     return {date, pillar: day, name: R.pillarName(day), month: info.pillars.month, year: info.pillars.year, ...d,
-      text: "이날의 일진은 " + R.pillarName(day) + "입니다. 천간 " + R.stems[day.stem] + "은 내 일간에 대해 " + d.kin + "(" + d.title + "), 지지 " + R.branches[day.branch] + "의 본기는 " + d.rootKin + "(" + d.rootTitle + ")입니다. " + n.life,
+      text: "이날의 글자(일진)는 " + R.josa(R.pillarLabel(day), "이에요.", "예요.") + " 위 글자 " + R.josa(R.stemHk(day.stem), "은", "는") + " 나에게 '" + d.kin + "(" + d.title + ")', 아래 글자 " + R.branchHk(day.branch) + " 속 대표 글자는 '" + d.rootKin + "(" + d.rootTitle + ")'의 성질이에요. " + n.life,
       people: n.people, work: n.work, links};
   }
 
   const elementNames = ["목", "화", "토", "금", "수"];
   function elementRelation(a, b) {
     const delta = (b - a + 5) % 5;
-    return ["같은 오행", elementNames[a] + "생" + elementNames[b] + " (내가 상대를 생함)", elementNames[a] + "극" + elementNames[b] + " (내가 상대를 극함)",
-      elementNames[b] + "극" + elementNames[a] + " (상대가 나를 극함)", elementNames[b] + "생" + elementNames[a] + " (상대가 나를 생함)"][delta];
+    return ["서로 같은 오행인", "내가 상대를 도와주는(" + elementNames[a] + "생" + elementNames[b] + ")", "내가 상대를 누르는(" + elementNames[a] + "극" + elementNames[b] + ")",
+      "상대가 나를 누르는(" + elementNames[b] + "극" + elementNames[a] + ")", "상대가 나를 도와주는(" + elementNames[b] + "생" + elementNames[a] + ")"][delta];
   }
   const stemPairs = [[0, 5], [1, 6], [2, 7], [3, 8], [4, 9]];
   const sixPairs = [[0, 1], [2, 11], [3, 10], [4, 9], [5, 8], [6, 7]];
@@ -82,24 +82,24 @@
     const A = a.pillars, B = b.pillars;
     const ea = elementOf(A.day.stem), eb = elementOf(B.day.stem);
     const kAB = R.kin(a, {stem: B.day.stem}).name, kBA = R.kin(b, {stem: A.day.stem}).name;
-    items.push({title: "일간의 관계", tone: "기본", basis: nameA + " " + R.stems[A.day.stem] + " · " + nameB + " " + R.stems[B.day.stem],
-      text: "두 일간의 오행은 " + elementRelation(ea, eb) + " 관계예요. " + nameA + "에게 " + nameB + "의 일간은 " + kAB + "(" + notes()[kAB].title + "), " + nameB + "에게 " + nameA + "의 일간은 " + kBA + "(" + notes()[kBA].title + ")로 읽혀요. " + notes()[kAB].people});
+    items.push({title: "일간의 관계", tone: "기본", basis: nameA + " " + R.stemHk(A.day.stem) + " · " + nameB + " " + R.stemHk(B.day.stem),
+      text: "일간은 각자를 나타내는 글자예요. 두 사람의 일간은 " + elementRelation(ea, eb) + " 사이예요. " + nameA + "에게 " + nameB + "의 일간은 '" + kAB + "(" + notes()[kAB].title + ")', " + nameB + "에게 " + nameA + "의 일간은 '" + kBA + "(" + notes()[kBA].title + ")'로 읽혀요. " + notes()[kAB].people});
     if (isPair(A.day.stem, B.day.stem, stemPairs))
-      items.push({title: "일간 천간합", tone: "맞물림", basis: R.stems[A.day.stem] + R.stems[B.day.stem], text: "두 사람의 일간이 천간합의 짝이에요. 전통적으로 서로 끌리고 묶이는 관계로 풀이합니다."});
+      items.push({title: "일간 천간합", tone: "맞물림", basis: R.stemHk(A.day.stem) + " · " + R.stemHk(B.day.stem), text: "두 사람의 일간이 서로 손을 잡는 짝(천간합)이에요. 옛 풀이에서는 서로 끌리고 묶이는 관계로 봐요."});
     for (const [key, label] of [["day", "일지"], ["year", "년지"]]) {
       if (!A[key] || !B[key]) continue;
-      const x = A[key].branch, y = B[key].branch, pair = R.branches[x] + R.branches[y];
-      if (isPair(x, y, sixPairs)) items.push({title: label + " 육합", tone: "맞물림", basis: pair, text: label === "일지" ? "일지는 가까운 관계와 일상을 보는 자리예요. 두 일지가 육합이면 생활 속에서 서로 맞추고 묶이는 관계로 읽어요." : "년지가 육합이면 집안 배경이나 바깥 인연에서 서로 이어지는 면을 봐요."});
-      if (clash(x, y)) items.push({title: label + " 충", tone: "부딪힘", basis: pair, text: label === "일지" ? "일지가 충이면 생활 방식이나 가까운 거리에서 부딪히는 지점이 생기기 쉬워요. 서로의 리듬을 확인하며 조율하는 관계로 읽습니다." : "년지가 충이면 자라 온 배경이나 바깥 환경의 차이를 의식하게 되는 면을 봐요."});
-      if (x === y) items.push({title: label + " 같은 글자", tone: "기본", basis: pair, text: "두 사람의 " + label + "가 같은 글자예요. 비슷한 자리에서 같은 기운을 쓰는 관계로 읽어요."});
+      const x = A[key].branch, y = B[key].branch, pair = R.branchHk(x) + " · " + R.branchHk(y);
+      if (isPair(x, y, sixPairs)) items.push({title: label + " 육합", tone: "맞물림", basis: pair, text: label === "일지" ? "일지(태어난 날의 아래 글자)는 일상과 가까운 관계를 보여 줘요. 두 사람의 일지가 서로 묶이는 짝(육합)이라, 생활 속에서 서로 맞춰 가는 사이로 읽어요." : "년지(태어난 해의 아래 글자)가 서로 묶이는 짝(육합)이라, 집안 배경이나 바깥 인연에서 이어지는 면이 있어요."});
+      if (clash(x, y)) items.push({title: label + " 충", tone: "부딪힘", basis: pair, text: label === "일지" ? "두 사람의 일지(태어난 날의 아래 글자)가 서로 부딪히는 짝(충)이에요. 생활 방식이 달라 부딪힐 수 있으니, 서로의 속도를 확인하며 맞춰 가면 좋아요." : "두 사람의 년지(태어난 해의 아래 글자)가 서로 부딪히는 짝(충)이에요. 자라 온 배경이나 환경이 달라서 그 차이를 느끼기 쉬워요."});
+      if (x === y) items.push({title: label + " 같은 글자", tone: "기본", basis: pair, text: "두 사람의 " + label + "가 같은 글자예요. 비슷한 자리에서 같은 기운을 쓰는 사이로 읽어요."});
     }
     const ca = R.natal(a)[0].counts, cb = R.natal(b)[0].counts;
     const fills = elementNames.filter((_, i) => !ca[i] && cb[i]), fillsBack = elementNames.filter((_, i) => !cb[i] && ca[i]);
     if (fills.length || fillsBack.length)
       items.push({title: "오행의 보완", tone: "맞물림", basis: nameA + " " + ca.join("·") + " / " + nameB + " " + cb.join("·") + " (목·화·토·금·수)",
-        text: [fills.length ? nameA + "의 겉글자에 없는 " + josa(fills.join("·"), "이", "가") + " " + nameB + "에게 있어요." : "", fillsBack.length ? nameB + "의 겉글자에 없는 " + josa(fillsBack.join("·"), "이", "가") + " " + nameA + "에게 있어요." : ""].filter(Boolean).join(" ") + " 서로 드러나지 않은 성질을 채워 주는 면으로 읽어요."});
+        text: [fills.length ? nameA + "의 겉글자에 없는 " + josa(fills.join("·"), "이", "가") + " " + nameB + "에게 있어요." : "", fillsBack.length ? nameB + "의 겉글자에 없는 " + josa(fillsBack.join("·"), "이", "가") + " " + nameA + "에게 있어요." : ""].filter(Boolean).join(" ") + " 내게 없는 성질을 서로 채워 주는 사이로 읽어요."});
     const meet = items.filter(i => i.tone === "맞물림").length, hit = items.filter(i => i.tone === "부딪힘").length;
-    return {items, meet, hit, summary: josa(nameA, "과", "와") + " " + nameB + "의 원국에서 맞물리는 점 " + meet + "개, 부딪히는 점 " + hit + "개를 찾았어요. 개수는 관계의 좋고 나쁨이 아니라 살펴볼 지점의 수예요."};
+    return {items, meet, hit, summary: josa(nameA, "과", "와") + " " + nameB + "의 원국에서 맞물리는 점 " + meet + "개, 부딪히는 점 " + hit + "개를 찾았어요. 이 개수는 좋다·나쁘다 점수가 아니라, 살펴볼 곳이 몇 군데인지예요."};
   }
 
   globalThis.Luck = Object.freeze({daewoon, dayReading, compatibility, elementRelation});
