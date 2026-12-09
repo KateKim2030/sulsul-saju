@@ -39,3 +39,19 @@ test('운의 십신을 재물·연애·직장·합격 주제로 잇는다', () =
   assert.deepEqual(Insight.themes('정인', 'female'), ['exam']);
   assert.deepEqual(Insight.themes('상관'), ['romance']);
 });
+
+test('운 흐름: 2027년 정미 (겁재·상관, 대운 겹침)', () => {
+  const c = chart('1980-06-02');
+  const d = Luck.daewoon(c, 'female');
+  const f = Insight.flow(c, CalendarEngine.year2027, {gender: 'female', layers: [{label: '대운', pillar: d.current2027.pillar}]});
+  assert.equal(f.tone, 'mixed');
+  assert.equal(f.top.kin, '겁재'); assert.equal(f.top.help, -1);
+  assert.equal(f.bottom.kin, '상관'); assert.equal(f.bottom.help, 1); assert.equal(f.bottom.isNew, true);
+  assert.deepEqual(f.echo.map(e => e.label), ['대운']);
+});
+
+test('운 흐름: 일주와 같은 간지는 복음', () => {
+  const c = chart('1980-06-02');
+  const f = Insight.flow(c, c.pillars.day);
+  assert.ok(f.bogeum.includes('day'));
+});
