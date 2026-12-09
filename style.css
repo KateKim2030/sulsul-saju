@@ -273,3 +273,15 @@ dialog::backdrop{background:#24212f66}
 .kg b{display:flex;justify-content:space-between;font-size:1rem}.kg b span{font-size:1.1rem}
 .kg small{display:block;color:var(--mz-muted,#6b6472);font-weight:700}
 .kg p{margin:4px 0 0;font-size:.85rem;line-height:1.5}
+/* 운 흐름 상자 */
+.flow{margin:12px 0;padding:14px 16px;border:2px solid #24212f;border-radius:18px;background:#fff}
+.flow .flowhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tonebadge{display:inline-block;font:700 .85rem/1 var(--sans);padding:5px 10px;border-radius:99px;border:2px solid #24212f;background:#f1ebe7}
+.tone-tail .tonebadge{background:#2fa84f;color:#fff}.tone-head .tonebadge{background:#f7c21b}.tone-mixed .tonebadge{background:#e4e0fb}.tone-even .tonebadge{background:#bfe8df}
+.flowparts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:8px}
+.flowpart{background:#fbf7f4;border-radius:14px;padding:10px 12px}
+.flowpart small{display:block;font-weight:700;color:var(--mz-muted,#6b6472)}
+.flowpart b{display:block;margin:2px 0}
+.flowpart p{margin:0;font-size:.92rem}
+.dodont{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px}
+.flow.mini{padding:12px 14px}

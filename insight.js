@@ -77,5 +77,32 @@
     if (g === "식상") out.push("romance");
     return out;
   }
-  globalThis.Insight = Object.freeze({KINS, GROUPS, GROUP, groupElement, elementGroup, letters, kinCounts, strength, helpful, elementLoad, blend, themes});
+  // 운 한 기둥을 내 사주와 엮어 읽기
+  // help: 1 = 필요한 기운(순풍), -1 = 이미 넘치는 쪽을 더하는 기운, 0 = 기운이 고른 사주라 따로 가리지 않음
+  // layers: 함께 겹쳐 보는 다른 운 [{label, pillar}] (예: 2027년을 볼 때 대운)
+  function flow(chart, p, opts = {}) {
+    const hp = helpful(chart), counts = R.natal(chart)[0].counts, load = elementLoad(chart, counts), kc = kinCounts(chart);
+    const part = kind => {
+      const stem = kind === "stem" ? p.stem : R.principalStems[p.branch];
+      const el = kind === "stem" ? R.element(p.stem, "stem") : R.element(p.branch, "branch");
+      const kin = R.kin(chart, {stem}).name, group = GROUP[kin];
+      const help = hp.level === "balanced" ? 0 : hp.groups.includes(group) ? 1 : -1;
+      return {kind, stem, el, kin, group, help, isNew: !counts[el], isMany: load.many.includes(el), kinNew: !kc.counts[kin]};
+    };
+    const top = part("stem"), bottom = part("branch");
+    const sum = top.help + bottom.help;
+    const tone = hp.level === "balanced" ? "even" : sum === 2 ? "tail" : sum === -2 ? "head" : "mixed";
+    const echo = [];
+    for (const layer of opts.layers || []) {
+      if (!layer.pillar) continue;
+      const lt = R.kin(chart, {stem: layer.pillar.stem}).name, lb = R.kin(chart, {stem: R.principalStems[layer.pillar.branch]}).name;
+      const lEls = [R.element(layer.pillar.stem, "stem"), R.element(layer.pillar.branch, "branch")];
+      if (lt === top.kin || lb === top.kin) echo.push({label: layer.label, kind: "kin", kin: top.kin});
+      else if (lt === bottom.kin || lb === bottom.kin) echo.push({label: layer.label, kind: "kin", kin: bottom.kin});
+      else if (lEls.includes(top.el) || lEls.includes(bottom.el)) echo.push({label: layer.label, kind: "element", el: lEls.includes(top.el) ? top.el : bottom.el});
+    }
+    const topics = [...new Set([...themes(top.kin, opts.gender), ...themes(bottom.kin, opts.gender)])];
+    return {level: hp.level, tone, top, bottom, echo, topics, bogeum: R.keys.filter(k => chart.pillars[k] && chart.pillars[k].stem === p.stem && chart.pillars[k].branch === p.branch)};
+  }
+  globalThis.Insight = Object.freeze({KINS, GROUPS, GROUP, groupElement, elementGroup, letters, kinCounts, strength, helpful, elementLoad, blend, themes, flow});
 })();
